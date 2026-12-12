@@ -43,7 +43,11 @@ export function apply(cur, body) {
     const c = body.cambios || {};
     if ("nombre" in c && txt(c.nombre)) e.nombre = txt(c.nombre, 40);
     if ("grupo" in c && /^[A-Z]$/.test(c.grupo)) e.grupo = c.grupo;
-    if ("logo" in c) { const l = txt(c.logo, 400); e.logo = l === "" || l.startsWith("https://") ? l : e.logo; }
+    if ("logo" in c) {
+      const l = String(c.logo ?? "").trim();
+      if (l === "" || l.startsWith("https://")) e.logo = l.slice(0, 400);
+      else if (/^data:image\/(png|jpe?g|webp);base64,/.test(l) && l.length <= 300000) e.logo = l;
+    }
   } else if (op === "config") {
     const c = body.cambios || {};
     for (const k of ["titulo", "subtitulo", "categoria", "dia"]) if (k in c) d.config[k] = txt(c[k]);
