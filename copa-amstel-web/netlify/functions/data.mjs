@@ -43,6 +43,7 @@ export function apply(cur, body) {
     const c = body.cambios || {};
     if ("nombre" in c && txt(c.nombre)) e.nombre = txt(c.nombre, 40);
     if ("grupo" in c && /^[A-Z]$/.test(c.grupo)) e.grupo = c.grupo;
+    if ("categoria" in c && (c.categoria === "Masculino" || c.categoria === "Femenino")) e.categoria = c.categoria;
     if ("logo" in c) {
       const l = String(c.logo ?? "").trim();
       if (l === "" || l.startsWith("https://")) e.logo = l.slice(0, 400);
