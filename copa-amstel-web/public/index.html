@@ -129,6 +129,9 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .trow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center}
 .trow input,.trow select,.form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%;background:#fff;color:var(--ink)}
 .trow .full{grid-column:1/-1}
+.logo.big{width:52px;height:52px;font-size:16px}
+.upl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:#fff}
+.upl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .form{display:grid;gap:12px;max-width:560px}
 .form label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
@@ -188,7 +191,9 @@ try{pin=sessionStorage.getItem('copaPin')}catch(e){}
 
 const team=id=>D.equipos.find(t=>t.id===id)||{nombre:'?',id:''};
 const initials=n=>String(n).split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const logo=t=>`<span class="logo" aria-hidden="true">${t.logo&&t.logo.startsWith('https://')?`<img src="${esc(t.logo)}" alt="">`:esc(initials(t.nombre))}</span>`;
+const hasLogo=t=>t.logo&&(t.logo.startsWith('https://')||t.logo.startsWith('data:image/'));
+const logo=t=>`<span class="logo" aria-hidden="true">${hasLogo(t)?`<img src="${esc(t.logo)}" alt="">`:esc(initials(t.nombre))}</span>`;
+function resizeLogo(file,cb){const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const s=Math.min(1,160/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);try{cb(c.toDataURL('image/png'))}catch(e){cb(null)}URL.revokeObjectURL(img.src)};img.onerror=()=>{cb(null);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
 const groupsOf=()=>[...new Set(D.equipos.map(t=>t.grupo))].sort();
 
 function standings(g){
@@ -246,8 +251,12 @@ function rEquipos(){
   const gs=['A','B','C','D','E','F','G','H'];
   $('teamList').innerHTML=D.equipos.slice().sort((a,b)=>a.grupo.localeCompare(b.grupo)||(a.orden||0)-(b.orden||0)).map(t=>`<form class="trow" data-id="${esc(t.id)}">
 <input name="nombre" value="${esc(t.nombre)}" aria-label="Nombre del equipo" maxlength="40"><select name="grupo" aria-label="Grupo">${gs.map(g=>`<option${g===t.grupo?' selected':''}>${g}</option>`).join('')}</select>
-<input class="full" name="logo" value="${esc(t.logo||'')}" placeholder="Link del escudo (https://…)" aria-label="Link del escudo">
-<div class="full" style="display:flex;gap:8px;align-items:center"><button type="submit" class="prim">Guardar</button><span class="note" role="status"></span></div></form>`).join('');
+<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<span class="logo big" aria-hidden="true">${hasLogo(t)?`<img src="${esc(t.logo)}" alt="">`:esc(initials(t.nombre))}</span>
+<label class="upl">Subir escudo (PNG)<input type="file" accept="image/png,image/jpeg,image/webp" data-logo hidden></label>
+${hasLogo(t)?'<button type="button" data-dellogo>Quitar escudo</button>':''}
+<span class="note" data-lmsg role="status"></span></div>
+<div class="full" style="display:flex;gap:8px;align-items:center"><button type="submit" class="prim">Guardar nombre y grupo</button><span class="note" role="status"></span></div></form>`).join('');
 }
 function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cCat').value=c.categoria||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);$('cCamp').value=(c.campeones||[]).map(x=>(x.edicion?x.edicion+' — ':'')+x.equipo).join('\n')}
 
@@ -294,14 +303,24 @@ document.addEventListener('submit',async e=>{
     try{await send('partido',{id:f.dataset.id,cambios:{gl:gl===''?null:gl,gv:gv===''?null:gv,jugado:gl!=='',hora:f.elements.hora.value}});f.querySelector('button').blur();render(true)}
     catch(err){msg.textContent=err.message}return}
   if(f.classList.contains('trow')){e.preventDefault();const msg=f.querySelector('[role=status]');msg.textContent='Guardando…';
-    try{await send('equipo',{id:f.dataset.id,cambios:{nombre:f.elements.nombre.value,grupo:f.elements.grupo.value,logo:f.elements.logo.value.trim()}});msg.textContent='Guardado';rHeader()}
+    try{await send('equipo',{id:f.dataset.id,cambios:{nombre:f.elements.nombre.value,grupo:f.elements.grupo.value}});msg.textContent='Guardado';rHeader()}
     catch(err){msg.textContent=err.message}return}
   if(f.id==='cfgForm'){e.preventDefault();$('cfgMsg').textContent='Guardando…';
     try{await send('config',{cambios:{titulo:$('cTitulo').value,subtitulo:$('cSub').value,categoria:$('cCat').value,dia:$('cDia').value,clasifican:$('cClas').value,campeones:$('cCamp').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/\s[—–-]\s/);return i>=0?{edicion:l.slice(0,i).trim(),equipo:l.slice(i).replace(/^\s[—–-]\s/,'').trim()}:{edicion:'',equipo:l}})}});$('cfgMsg').textContent='Guardado';rHeader()}
     catch(err){$('cfgMsg').textContent=err.message}}
 });
+document.addEventListener('change',async e=>{
+  const inp=e.target;if(!inp.matches('input[data-logo]'))return;
+  const f=inp.closest('form'),msg=f.querySelector('[data-lmsg]'),file=inp.files[0];inp.value='';
+  if(!file)return;if(file.size>8000000){msg.textContent='La imagen es muy grande. Usá una de hasta 8 MB.';return}
+  msg.textContent='Subiendo…';
+  resizeLogo(file,async(url)=>{if(!url){msg.textContent='No se pudo leer la imagen.';return}
+    try{await send('equipo',{id:f.dataset.id,cambios:{logo:url}});msg.textContent='Escudo cargado.';render(true)}catch(err){msg.textContent=err.message}});
+});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dellogo){const f=b.closest('form'),msg=f.querySelector('[data-lmsg]');msg.textContent='Quitando…';
+    try{await send('equipo',{id:f.dataset.id,cambios:{logo:''}});render(true)}catch(err){msg.textContent=err.message}return}
   if(b.dataset.clear){const f=b.closest('form'),msg=f.querySelector('.msg');msg.textContent='Borrando…';
     try{await send('partido',{id:f.dataset.id,cambios:{gl:null,gv:null,jugado:false}});render(true)}catch(err){msg.textContent=err.message}}
 });
