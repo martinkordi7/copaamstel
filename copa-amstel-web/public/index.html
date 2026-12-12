@@ -51,7 +51,7 @@ main{padding:24px 0 48px}
 <div><h1 id="tTitulo">Copa Amstel</h1><p id="tSub">Resultados y tabla de posiciones</p></div>
 <div class="act"><span id="upd" role="status">Cargando…</span><button type="button" class="gold" id="btnAdmin">Modo organizador</button></div>
 </div>
-<nav class="tabs" aria-label="Secciones"><a href="#tabla">Tabla</a><a href="#fixture">Fixture y resultados</a><a href="#equipos" data-admin hidden>Equipos</a><a href="#ajustes" data-admin hidden>Ajustes</a></nav>
+<nav class="tabs" aria-label="Secciones"><a href="#tabla">Tabla</a><a href="#fixture">Fixture y resultados</a><a href="#playoffs">Playoffs</a><a href="#equipos" data-admin hidden>Equipos</a><a href="#ajustes" data-admin hidden>Ajustes</a></nav>
 </div>
 </header>
 
@@ -134,6 +134,24 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 </section>
 
 <style>
+.brackets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:20px}
+.bracket{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.bracket h3{font-size:28px;border-bottom:3px solid var(--gold);padding-bottom:8px}
+.bracket.plata h3{border-color:#aab2bf;color:#5b6472}
+.bracket.oro h3{color:#9a6a00}
+.round{margin-top:14px}
+.round h4{font:700 12px Montserrat,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.round .match{margin-bottom:8px}
+.ph{color:var(--mut);font-style:italic}
+</style>
+<section class="view" id="v-playoffs">
+<div class="head"><h2>Playoffs</h2></div>
+<div class="catsw" id="catswPlay"></div>
+<p class="note">Los cruces se completan solos a medida que se cargan los resultados. En Oro juegan 1º y 2º de cada grupo; en Plata, 3º y 4º. Los resultados de cada llave se cargan cuando los dos equipos ya están definidos.</p>
+<div id="playoffs"></div>
+</section>
+
+<style>
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
 .trow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center}
 .trow input,.trow select,.form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%;background:#fff;color:var(--ink)}
@@ -208,11 +226,21 @@ const mcat=m=>m.categoria||'Masculino';
 const cats=()=>{const have=[...new Set(D.equipos.map(catOf))];return CATORDER.filter(c=>have.includes(c)).concat(have.filter(c=>!CATORDER.includes(c)))};
 function ensureCat(){const cs=cats();if(!cs.includes(cat))cat=cs[0]||'Masculino';}
 const groupsOf=c=>[...new Set(D.equipos.filter(t=>catOf(t)===c).map(t=>t.grupo))].sort();
+const groupComplete=(c,g)=>{const ms=D.partidos.filter(m=>mcat(m)===c&&!m.bracket&&m.grupo===g);return ms.length>0&&ms.every(m=>m.jugado)};
+function sideTeam(ref,c,depth){depth=depth||0;if(depth>14)return{label:'?'};
+  if(typeof ref==='string'){const t=team(ref);return{id:ref,team:t,name:t.nombre}}
+  if(!ref||typeof ref!=='object')return{label:'?'};
+  if(ref.from==='pos'){if(groupComplete(c,ref.grupo)){const st=standings(c,ref.grupo),r=st[ref.pos-1];if(r)return{id:r.t.id,team:r.t,name:r.t.nombre}}return{label:ref.label||(ref.pos+'º '+ref.grupo)}}
+  if(ref.from==='win'||ref.from==='lose'){const m=D.partidos.find(x=>x.id===ref.match);
+    if(m&&m.jugado&&m.gl!==m.gv){const w=m.gl>m.gv?'local':'visitante',l=m.gl>m.gv?'visitante':'local';return sideTeam(m[ref.from==='win'?w:l],c,depth+1)}
+    return{label:ref.label||'A definir'}}
+  return{label:ref.label||'?'}}
+function edForm(m,la,lb){const done=m.jugado;return `<form class="ed" data-id="${esc(m.id)}"><label class="note">${esc(la)}</label><input type="number" name="gl" min="0" max="99" inputmode="numeric" value="${m.gl??''}" aria-label="Goles ${esc(la)}"><span>-</span><input type="number" name="gv" min="0" max="99" inputmode="numeric" value="${m.gv??''}" aria-label="Goles ${esc(lb)}"><label class="note">${esc(lb)}</label><input type="time" name="hora" value="${esc(m.hora||'')}" aria-label="Hora"><button type="submit" class="prim">Guardar</button>${done?'<button type="button" data-clear="1">Borrar resultado</button>':''}<span class="msg" role="status"></span></form>`}
 function renderCatSw(id){const el=$(id);if(!el)return;const cs=cats();el.innerHTML=cs.length<2?'':cs.map(c=>`<button type="button" class="csw${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');}
 
 function standings(categoria,g){
   const T={};D.equipos.filter(t=>catOf(t)===categoria&&t.grupo===g).forEach(t=>T[t.id]={t,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0});
-  const played=D.partidos.filter(m=>m.jugado&&T[m.local]&&T[m.visitante]);
+  const played=D.partidos.filter(m=>m.jugado&&!m.bracket&&T[m.local]&&T[m.visitante]);
   for(const m of played){const a=T[m.local],b=T[m.visitante],x=m.gl,y=m.gv;a.pj++;b.pj++;a.gf+=x;a.gc+=y;b.gf+=y;b.gc+=x;
     if(x>y){a.g++;b.p++;a.pts+=3}else if(x<y){b.g++;a.p++;b.pts+=3}else{a.e++;b.e++;a.pts++;b.pts++}}
   const h2h=(a,b)=>{let s=0;for(const m of played){if(m.local===a.t.id&&m.visitante===b.t.id)s+=Math.sign(m.gl-m.gv);if(m.local===b.t.id&&m.visitante===a.t.id)s+=Math.sign(m.gv-m.gl)}return s};
@@ -241,7 +269,7 @@ function rFixture(){
   const fg=$('fGrupo').value,ff=$('fFecha').value;
   const groups=groupsOf(cat),sel=$('fGrupo'),sig='|'+groups.join('|');
   if(sel.dataset.sig!==sig){sel.dataset.sig=sig;const v=sel.value;sel.innerHTML='<option value="">Todos los grupos</option>'+groups.map(g=>`<option value="${esc(g)}">Grupo ${esc(g)}</option>`).join('');sel.value=groups.includes(v)?v:''}
-  const ms=D.partidos.filter(m=>mcat(m)===cat&&(!fg||m.grupo===fg)&&(!ff||String(m.fecha)===ff)).slice().sort((a,b)=>(a.hora?0:1)-(b.hora?0:1)||String(a.hora).localeCompare(String(b.hora))||(a.fecha-b.fecha)||a.cancha-b.cancha);
+  const ms=D.partidos.filter(m=>mcat(m)===cat&&!m.bracket&&(!fg||m.grupo===fg)&&(!ff||String(m.fecha)===ff)).slice().sort((a,b)=>(a.hora?0:1)-(b.hora?0:1)||String(a.hora).localeCompare(String(b.hora))||(a.fecha-b.fecha)||a.cancha-b.cancha);
   const byT=[];for(const m of ms){const k=m.hora?'h'+m.hora:'f'+m.fecha;let t=byT.find(x=>x.k===k);if(!t)byT.push(t={k,hora:m.hora,fecha:m.fecha,ms:[]});t.ms.push(m)}
   let html='',prev=null;
   for(const t of byT){
@@ -259,10 +287,7 @@ function mCard(m){
 <div class="sc${done?'':' vs'}">${done?`${m.gl} - ${m.gv}`:'vs'}</div>
 <div class="side v"><span class="${wv?'win':''}">${esc(V.nombre)}</span></div>
 <div class="meta"><span>Cancha ${esc(m.cancha)} · Fecha ${esc(m.fecha)} · Grupo ${esc(m.grupo)}</span><span>${done?'Final':'Por jugar'}</span></div>
-${pin?`<form class="ed" data-id="${esc(m.id)}"><label class="note" for="gl-${esc(m.id)}">${esc(initials(L.nombre))}</label><input type="number" id="gl-${esc(m.id)}" name="gl" min="0" max="99" inputmode="numeric" value="${m.gl??''}" aria-label="Goles de ${esc(L.nombre)}">
-<span>-</span><input type="number" id="gv-${esc(m.id)}" name="gv" min="0" max="99" inputmode="numeric" value="${m.gv??''}" aria-label="Goles de ${esc(V.nombre)}"><label class="note" for="gv-${esc(m.id)}">${esc(initials(V.nombre))}</label>
-<input type="time" name="hora" value="${esc(m.hora)}" aria-label="Hora">
-<button type="submit" class="prim">Guardar</button>${done?'<button type="button" data-clear="1">Borrar resultado</button>':''}<span class="msg" role="status"></span></form>`:''}
+${pin?edForm(m,initials(L.nombre),initials(V.nombre)):''}
 </div>`;
 }
 function rEquipos(){
@@ -281,7 +306,26 @@ ${hasLogo(t)?'<button type="button" data-dellogo>Quitar escudo</button>':''}
 }
 function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);$('cCamp').value=(c.campeones||[]).map(x=>(x.edicion?x.edicion+' — ':'')+x.equipo).join('\n')}
 
-const R={tabla:rTabla,fixture:rFixture,equipos:rEquipos,ajustes:rAjustes};
+function sideHTML(sd){return sd.team?`${logo(sd.team)}<span>${esc(sd.name)}</span>`:`<span class="ph">${esc(sd.label||'A definir')}</span>`}
+function playoffCard(m){const c=mcat(m),A=sideTeam(m.local,c),B=sideTeam(m.visitante,c),done=m.jugado,ready=A.id&&B.id;
+  const wa=done&&m.gl>m.gv,wb=done&&m.gv>m.gl;
+  return `<div class="match${done?' done':''}">
+<div class="side ${wa?'win':''}">${sideHTML(A)}</div>
+<div class="sc${done?'':' vs'}">${done?`${m.gl} - ${m.gv}`:'vs'}</div>
+<div class="side v ${wb?'win':''}">${sideHTML(B)}</div>
+${pin?(ready?edForm(m,A.team?initials(A.name):'L',B.team?initials(B.name):'V'):'<div class="meta"><span>Se habilita cuando estén definidos los dos equipos</span></div>'):''}
+</div>`}
+function rPlayoffs(){ensureCat();renderCatSw('catswPlay');
+  const ms=D.partidos.filter(m=>mcat(m)===cat&&m.bracket);
+  if(!ms.length){$('playoffs').innerHTML='<p class="note">No hay playoffs configurados para esta categoría.</p>';return}
+  const FO={cuartos:1,semi:2,final:3},FN={cuartos:'Cuartos de final',semi:'Semifinales',final:'Final'};
+  $('playoffs').innerHTML='<div class="brackets">'+[['oro','Copa de Oro'],['plata','Copa de Plata']].map(([b,bn])=>{
+    const bm=ms.filter(m=>m.bracket===b);if(!bm.length)return '';
+    const fs=[...new Set(bm.map(m=>m.fase))].sort((x,y)=>FO[x]-FO[y]);
+    return `<div class="bracket ${b}"><h3>${bn}</h3>`+fs.map(f=>`<div class="round"><h4>${FN[f]||f}</h4>${bm.filter(m=>m.fase===f).sort((x,y)=>(x.orden||0)-(y.orden||0)).map(playoffCard).join('')}</div>`).join('')+'</div>';
+  }).join('')+'</div>';
+}
+const R={tabla:rTabla,fixture:rFixture,playoffs:rPlayoffs,equipos:rEquipos,ajustes:rAjustes};
 function render(force){
   if(!D)return;rHeader();
   if(!force&&document.activeElement&&document.activeElement.closest('form'))return; // no pisar lo que alguien está escribiendo
@@ -320,6 +364,8 @@ document.addEventListener('submit',async e=>{
     catch(err){$('pinMsg').textContent='Sin conexión con el servidor.'}return}
   if(f.classList.contains('ed')){e.preventDefault();const msg=f.querySelector('.msg'),gl=f.elements.gl.value,gv=f.elements.gv.value;
     if((gl==='')!==(gv==='')){msg.textContent='Completá los dos resultados.';return}
+    const mm=D.partidos.find(x=>x.id===f.dataset.id);
+    if(mm&&mm.bracket&&gl!==''&&gv!==''&&Number(gl)===Number(gv)){msg.textContent='En un partido de playoff no puede haber empate: cargá un ganador.';return}
     msg.textContent='Guardando…';
     try{await send('partido',{id:f.dataset.id,cambios:{gl:gl===''?null:gl,gv:gv===''?null:gv,jugado:gl!=='',hora:f.elements.hora.value}});f.querySelector('button').blur();render(true)}
     catch(err){msg.textContent=err.message}return}
