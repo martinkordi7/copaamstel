@@ -71,8 +71,8 @@ td.tm,th.tm{text-align:left;white-space:normal}
 td.pts{font-weight:800;font-size:17px}
 tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .tname{display:flex;align-items:center;gap:10px;font-weight:600}
-.logo{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--navy);color:var(--cream);font:700 11px Montserrat,sans-serif;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover}
+.logo{width:36px;height:36px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--navy);color:var(--cream);font:700 12px Montserrat,sans-serif;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mut)}
 .legend i{display:inline-block;width:12px;height:12px;background:var(--gold);border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:560px){th.hx,td.hx{display:none}table{font-size:14px}}
@@ -92,6 +92,7 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 <div><h2>Campeones</h2><ul id="champList"></ul></div>
 </div>
 <div class="head"><h2>Tabla de posiciones</h2><span class="note" id="tablaNote"></span></div>
+<div class="catsw" id="catswTabla"></div>
 <div class="groups" id="groups"></div>
 <div class="legend"><span><i></i>Zona de clasificación</span><span>Victoria 3 · Empate 1 · Desempate: diferencia de gol, goles a favor y resultado entre ellos</span></div>
 </section>
@@ -116,11 +117,19 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .ed input[type=time]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px}
 .ed .msg{font-size:13px;color:var(--mut)}
 .pause{padding:12px 0;text-align:center;color:var(--gold);font-weight:700;letter-spacing:3px;font-size:14px;border-bottom:1px solid var(--line)}
+.catsw{display:inline-flex;gap:4px;background:#e9e2d2;border-radius:12px;padding:4px;margin-bottom:16px}
+.catsw:empty{display:none}
+.csw{border:0;background:transparent;border-radius:9px;padding:0 20px;min-height:40px;font-weight:700;color:var(--navy);letter-spacing:.5px}
+.csw.on{background:var(--navy);color:var(--cream)}
+.cath{font-family:Anton,sans-serif;font-size:26px;color:var(--navy);margin:22px 0 10px;grid-column:1/-1;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.catrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.catrow select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px}
 @media(max-width:560px){.turno{grid-template-columns:1fr}.match .side{font-size:18px}}
 </style>
 <section class="view" id="v-fixture">
-<div class="head"><h2>Fixture y resultados</h2>
-<div class="filters"><select id="fGrupo" aria-label="Grupo"><option value="">Todos los grupos</option></select><select id="fFecha" aria-label="Fecha"><option value="">Todas las fechas</option><option value="1">Fecha 1</option><option value="2">Fecha 2</option><option value="3">Fecha 3</option></select></div></div>
+<div class="head"><h2>Fixture y resultados</h2></div>
+<div class="catsw" id="catswFix"></div>
+<div class="filters"><select id="fGrupo" aria-label="Grupo"><option value="">Todos los grupos</option></select><select id="fFecha" aria-label="Fecha"><option value="">Todas las fechas</option><option value="1">Fecha 1</option><option value="2">Fecha 2</option><option value="3">Fecha 3</option></select></div>
 <div id="fixture"></div>
 </section>
 
@@ -129,7 +138,7 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .trow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center}
 .trow input,.trow select,.form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%;background:#fff;color:var(--ink)}
 .trow .full{grid-column:1/-1}
-.logo.big{width:52px;height:52px;font-size:16px}
+.logo.big{width:60px;height:60px;font-size:18px;border-radius:12px}
 .upl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:#fff}
 .upl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .form{display:grid;gap:12px;max-width:560px}
@@ -148,7 +157,6 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 <form class="form" id="cfgForm">
 <label>Título<input id="cTitulo" maxlength="80"></label>
 <label>Subtítulo<input id="cSub" maxlength="80"></label>
-<label>Categoría<input id="cCat" maxlength="80"></label>
 <label>Día de juego (se muestra arriba)<input id="cDia" maxlength="80" placeholder="Ej.: Sábado 13 de diciembre"></label>
 <label>Campeones (uno por línea: edición — equipo)<textarea id="cCamp" rows="3" style="min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="1ª edición — Kpuzzi"></textarea></label>
 <label>Clasifican por grupo<select id="cClas"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
@@ -186,7 +194,7 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API='/api/data';
-let D=null,pin=null,view='tabla',busy=false;
+let D=null,pin=null,view='tabla',cat='Masculino',busy=false;
 try{pin=sessionStorage.getItem('copaPin')}catch(e){}
 
 const team=id=>D.equipos.find(t=>t.id===id)||{nombre:'?',id:''};
@@ -194,10 +202,16 @@ const initials=n=>String(n).split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).slic
 const hasLogo=t=>t.logo&&(t.logo.startsWith('https://')||t.logo.startsWith('data:image/'));
 const logo=t=>`<span class="logo" aria-hidden="true">${hasLogo(t)?`<img src="${esc(t.logo)}" alt="">`:esc(initials(t.nombre))}</span>`;
 function resizeLogo(file,cb){const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const s=Math.min(1,160/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);try{cb(c.toDataURL('image/png'))}catch(e){cb(null)}URL.revokeObjectURL(img.src)};img.onerror=()=>{cb(null);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
-const groupsOf=()=>[...new Set(D.equipos.map(t=>t.grupo))].sort();
+const CATORDER=['Masculino','Femenino'];
+const catOf=t=>t.categoria||'Masculino';
+const mcat=m=>m.categoria||'Masculino';
+const cats=()=>{const have=[...new Set(D.equipos.map(catOf))];return CATORDER.filter(c=>have.includes(c)).concat(have.filter(c=>!CATORDER.includes(c)))};
+function ensureCat(){const cs=cats();if(!cs.includes(cat))cat=cs[0]||'Masculino';}
+const groupsOf=c=>[...new Set(D.equipos.filter(t=>catOf(t)===c).map(t=>t.grupo))].sort();
+function renderCatSw(id){const el=$(id);if(!el)return;const cs=cats();el.innerHTML=cs.length<2?'':cs.map(c=>`<button type="button" class="csw${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');}
 
-function standings(g){
-  const T={};D.equipos.filter(t=>t.grupo===g).forEach(t=>T[t.id]={t,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0});
+function standings(categoria,g){
+  const T={};D.equipos.filter(t=>catOf(t)===categoria&&t.grupo===g).forEach(t=>T[t.id]={t,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0});
   const played=D.partidos.filter(m=>m.jugado&&T[m.local]&&T[m.visitante]);
   for(const m of played){const a=T[m.local],b=T[m.visitante],x=m.gl,y=m.gv;a.pj++;b.pj++;a.gf+=x;a.gc+=y;b.gf+=y;b.gc+=x;
     if(x>y){a.g++;b.p++;a.pts+=3}else if(x<y){b.g++;a.p++;b.pts+=3}else{a.e++;b.e++;a.pts++;b.pts++}}
@@ -207,7 +221,7 @@ function standings(g){
 
 function rHeader(){
   const c=D.config||{};$('tTitulo').textContent=c.titulo||'Copa Amstel';
-  $('tSub').textContent=[c.subtitulo,c.categoria,c.dia].filter(Boolean).join(' · ')||'Resultados y tabla de posiciones';
+  $('tSub').textContent=[c.subtitulo,c.dia].filter(Boolean).join(' · ')||'Resultados y tabla de posiciones';
   document.title=(c.titulo||'Copa Amstel')+' · Resultados y tabla';
   $('upd').textContent=D.updated?'Actualizado '+new Date(D.updated).toLocaleString('es-AR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'Sin resultados cargados todavía';
   const n=D.partidos.filter(m=>m.jugado).length;$('tablaNote').textContent=`${n} de ${D.partidos.length} partidos jugados`;
@@ -215,21 +229,25 @@ function rHeader(){
 function rTabla(){
   const q=Number(D.config.clasifican)||0,ch=(D.config.campeones||[]).filter(x=>x&&x.equipo);
   $('champs').hidden=!ch.length;$('champList').innerHTML=ch.map(x=>`<li>${x.edicion?`<small>${esc(x.edicion)}</small>`:''}<b>${esc(x.equipo)}</b></li>`).join('');
-  $('groups').innerHTML=groupsOf().map(g=>{const st=standings(g);
-    return `<div class="gcard"><h3>Grupo ${esc(g)}<small>${st.filter(r=>r.pj).length?`${D.partidos.filter(m=>m.grupo===g&&m.jugado).length} de ${D.partidos.filter(m=>m.grupo===g).length} jugados`:'Sin partidos jugados'}</small></h3>
+  ensureCat();renderCatSw('catswTabla');
+  const gl=groupsOf(cat);
+  $('groups').innerHTML=gl.length?gl.map(g=>{const st=standings(cat,g);const mg=D.partidos.filter(m=>mcat(m)===cat&&m.grupo===g);
+    return `<div class="gcard"><h3>Grupo ${esc(g)}<small>${mg.some(m=>m.jugado)?`${mg.filter(m=>m.jugado).length} de ${mg.length} jugados`:'Sin partidos jugados'}</small></h3>
 <table><thead><tr><th>#</th><th class="tm">Equipo</th><th>PJ</th><th class="hx">G</th><th class="hx">E</th><th class="hx">P</th><th class="hx">GF</th><th class="hx">GC</th><th>DG</th><th>Pts</th></tr></thead>
-<tbody>${st.map((r,i)=>`<tr class="${i<q?'q':''}"><td>${i+1}</td><td class="tm"><span class="tname">${logo(r.t)}${esc(r.t.nombre)}</span></td><td>${r.pj}</td><td class="hx">${r.g}</td><td class="hx">${r.e}</td><td class="hx">${r.p}</td><td class="hx">${r.gf}</td><td class="hx">${r.gc}</td><td>${r.gf-r.gc>0?'+':''}${r.gf-r.gc}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+<tbody>${st.map((r,i)=>`<tr class="${i<q?'q':''}"><td>${i+1}</td><td class="tm"><span class="tname">${logo(r.t)}${esc(r.t.nombre)}</span></td><td>${r.pj}</td><td class="hx">${r.g}</td><td class="hx">${r.e}</td><td class="hx">${r.p}</td><td class="hx">${r.gf}</td><td class="hx">${r.gc}</td><td>${r.gf-r.gc>0?'+':''}${r.gf-r.gc}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`}).join(''):'<p class="note">No hay equipos cargados en esta categoría.</p>';
 }
 function rFixture(){
+  ensureCat();renderCatSw('catswFix');
   const fg=$('fGrupo').value,ff=$('fFecha').value;
-  const sel=$('fGrupo');if(sel.options.length!==groupsOf().length+1){const v=sel.value;sel.innerHTML='<option value="">Todos los grupos</option>'+groupsOf().map(g=>`<option value="${esc(g)}">Grupo ${esc(g)}</option>`).join('');sel.value=v}
-  const ms=D.partidos.filter(m=>(!fg||m.grupo===fg)&&(!ff||String(m.fecha)===ff)).slice().sort((a,b)=>String(a.hora).localeCompare(String(b.hora))||a.cancha-b.cancha);
-  const byT=[];for(const m of ms){const k=m.hora;let t=byT.find(x=>x.k===k);if(!t)byT.push(t={k,ms:[]});t.ms.push(m)}
+  const groups=groupsOf(cat),sel=$('fGrupo'),sig='|'+groups.join('|');
+  if(sel.dataset.sig!==sig){sel.dataset.sig=sig;const v=sel.value;sel.innerHTML='<option value="">Todos los grupos</option>'+groups.map(g=>`<option value="${esc(g)}">Grupo ${esc(g)}</option>`).join('');sel.value=groups.includes(v)?v:''}
+  const ms=D.partidos.filter(m=>mcat(m)===cat&&(!fg||m.grupo===fg)&&(!ff||String(m.fecha)===ff)).slice().sort((a,b)=>(a.hora?0:1)-(b.hora?0:1)||String(a.hora).localeCompare(String(b.hora))||(a.fecha-b.fecha)||a.cancha-b.cancha);
+  const byT=[];for(const m of ms){const k=m.hora?'h'+m.hora:'f'+m.fecha;let t=byT.find(x=>x.k===k);if(!t)byT.push(t={k,hora:m.hora,fecha:m.fecha,ms:[]});t.ms.push(m)}
   let html='',prev=null;
   for(const t of byT){
-    if(prev&&prev<'13:00'&&t.k>='13:00')html+='<div class="pause">PAUSA</div>';prev=t.k;
+    if(t.hora&&prev&&prev<'13:00'&&t.hora>='13:00')html+='<div class="pause">PAUSA</div>';if(t.hora)prev=t.hora;
     const gs=[...new Set(t.ms.map(m=>'F'+m.fecha+' · Grupo '+m.grupo))].join(' / ');
-    html+=`<div class="turno"><div class="hr">${esc(t.k)}<small>${esc(gs)}</small></div><div class="ms">${t.ms.map(mCard).join('')}</div></div>`;
+    html+=`<div class="turno"><div class="hr">${t.hora?esc(t.hora):'Fecha '+esc(t.fecha)}<small>${t.hora?esc(gs):'Horario a confirmar'}</small></div><div class="ms">${t.ms.map(mCard).join('')}</div></div>`;
   }
   $('fixture').innerHTML=html||'<p class="note">No hay partidos con ese filtro.</p>';
 }
@@ -249,16 +267,19 @@ ${pin?`<form class="ed" data-id="${esc(m.id)}"><label class="note" for="gl-${esc
 }
 function rEquipos(){
   const gs=['A','B','C','D','E','F','G','H'];
-  $('teamList').innerHTML=D.equipos.slice().sort((a,b)=>a.grupo.localeCompare(b.grupo)||(a.orden||0)-(b.orden||0)).map(t=>`<form class="trow" data-id="${esc(t.id)}">
+  $('teamList').innerHTML=cats().map(c=>{
+    const ts=D.equipos.filter(t=>catOf(t)===c).sort((a,b)=>a.grupo.localeCompare(b.grupo)||(a.orden||0)-(b.orden||0));
+    return `<h3 class="cath">${esc(c)}</h3>`+ts.map(t=>`<form class="trow" data-id="${esc(t.id)}">
 <input name="nombre" value="${esc(t.nombre)}" aria-label="Nombre del equipo" maxlength="40"><select name="grupo" aria-label="Grupo">${gs.map(g=>`<option${g===t.grupo?' selected':''}>${g}</option>`).join('')}</select>
 <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <span class="logo big" aria-hidden="true">${hasLogo(t)?`<img src="${esc(t.logo)}" alt="">`:esc(initials(t.nombre))}</span>
 <label class="upl">Subir escudo (PNG)<input type="file" accept="image/png,image/jpeg,image/webp" data-logo hidden></label>
 ${hasLogo(t)?'<button type="button" data-dellogo>Quitar escudo</button>':''}
 <span class="note" data-lmsg role="status"></span></div>
-<div class="full" style="display:flex;gap:8px;align-items:center"><button type="submit" class="prim">Guardar nombre y grupo</button><span class="note" role="status"></span></div></form>`).join('');
+<div class="full catrow"><label class="note">Categoría <select name="categoria" aria-label="Categoría">${CATORDER.map(x=>`<option${x===catOf(t)?' selected':''}>${x}</option>`).join('')}</select></label><button type="submit" class="prim">Guardar</button><span class="note" role="status"></span></div></form>`).join('');
+  }).join('');
 }
-function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cCat').value=c.categoria||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);$('cCamp').value=(c.campeones||[]).map(x=>(x.edicion?x.edicion+' — ':'')+x.equipo).join('\n')}
+function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);$('cCamp').value=(c.campeones||[]).map(x=>(x.edicion?x.edicion+' — ':'')+x.equipo).join('\n')}
 
 const R={tabla:rTabla,fixture:rFixture,equipos:rEquipos,ajustes:rAjustes};
 function render(force){
@@ -303,10 +324,10 @@ document.addEventListener('submit',async e=>{
     try{await send('partido',{id:f.dataset.id,cambios:{gl:gl===''?null:gl,gv:gv===''?null:gv,jugado:gl!=='',hora:f.elements.hora.value}});f.querySelector('button').blur();render(true)}
     catch(err){msg.textContent=err.message}return}
   if(f.classList.contains('trow')){e.preventDefault();const msg=f.querySelector('[role=status]');msg.textContent='Guardando…';
-    try{await send('equipo',{id:f.dataset.id,cambios:{nombre:f.elements.nombre.value,grupo:f.elements.grupo.value}});msg.textContent='Guardado';rHeader()}
+    try{await send('equipo',{id:f.dataset.id,cambios:{nombre:f.elements.nombre.value,grupo:f.elements.grupo.value,categoria:f.elements.categoria.value}});msg.textContent='Guardado';render(true)}
     catch(err){msg.textContent=err.message}return}
   if(f.id==='cfgForm'){e.preventDefault();$('cfgMsg').textContent='Guardando…';
-    try{await send('config',{cambios:{titulo:$('cTitulo').value,subtitulo:$('cSub').value,categoria:$('cCat').value,dia:$('cDia').value,clasifican:$('cClas').value,campeones:$('cCamp').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/\s[—–-]\s/);return i>=0?{edicion:l.slice(0,i).trim(),equipo:l.slice(i).replace(/^\s[—–-]\s/,'').trim()}:{edicion:'',equipo:l}})}});$('cfgMsg').textContent='Guardado';rHeader()}
+    try{await send('config',{cambios:{titulo:$('cTitulo').value,subtitulo:$('cSub').value,dia:$('cDia').value,clasifican:$('cClas').value,campeones:$('cCamp').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/\s[—–-]\s/);return i>=0?{edicion:l.slice(0,i).trim(),equipo:l.slice(i).replace(/^\s[—–-]\s/,'').trim()}:{edicion:'',equipo:l}})}});$('cfgMsg').textContent='Guardado';rHeader()}
     catch(err){$('cfgMsg').textContent=err.message}}
 });
 document.addEventListener('change',async e=>{
@@ -319,6 +340,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat){cat=b.dataset.cat;render(true);return}
   if(b.dataset.dellogo){const f=b.closest('form'),msg=f.querySelector('[data-lmsg]');msg.textContent='Quitando…';
     try{await send('equipo',{id:f.dataset.id,cambios:{logo:''}});render(true)}catch(err){msg.textContent=err.message}return}
   if(b.dataset.clear){const f=b.closest('form'),msg=f.querySelector('.msg');msg.textContent='Borrando…';
