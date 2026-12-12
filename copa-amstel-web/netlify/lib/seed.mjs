@@ -1,4 +1,4 @@
-// Datos iniciales: grupos, fixture y escudos. Se usan hasta la primera carga de resultados.
+// Datos iniciales: grupos, fixture, escudos y playoffs (Oro y Plata). Se usan hasta la primera carga.
 export default {
  "config": {
   "titulo": "Copa Amstel",
@@ -203,7 +203,8 @@ export default {
    "visitante": "tmnochefc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm2",
@@ -217,7 +218,8 @@ export default {
    "visitante": "tmtocoymevoy",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm3",
@@ -231,7 +233,8 @@ export default {
    "visitante": "tmkpuzzis",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm4",
@@ -245,7 +248,8 @@ export default {
    "visitante": "tmmalibu",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm5",
@@ -259,7 +263,8 @@ export default {
    "visitante": "tmdamicb",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm6",
@@ -273,7 +278,8 @@ export default {
    "visitante": "tmmamndelnortef",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm7",
@@ -287,7 +293,8 @@ export default {
    "visitante": "tmbombinisfc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm8",
@@ -301,7 +308,8 @@ export default {
    "visitante": "tmrsg",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm9",
@@ -315,7 +323,8 @@ export default {
    "visitante": "tmsinergiafc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm10",
@@ -329,7 +338,8 @@ export default {
    "visitante": "tmtocoymevoy",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm11",
@@ -343,7 +353,8 @@ export default {
    "visitante": "tmliarsefc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm12",
@@ -357,7 +368,8 @@ export default {
    "visitante": "tmmalibu",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm13",
@@ -371,7 +383,8 @@ export default {
    "visitante": "tmlosturros",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm14",
@@ -385,7 +398,8 @@ export default {
    "visitante": "tmmamndelnortef",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm15",
@@ -399,7 +413,8 @@ export default {
    "visitante": "tmjaggerleverku",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm16",
@@ -413,7 +428,8 @@ export default {
    "visitante": "tmrsg",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm17",
@@ -427,7 +443,8 @@ export default {
    "visitante": "tmtocoymevoy",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm18",
@@ -441,7 +458,8 @@ export default {
    "visitante": "tmsinergiafc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm19",
@@ -455,7 +473,8 @@ export default {
    "visitante": "tmmalibu",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm20",
@@ -469,7 +488,8 @@ export default {
    "visitante": "tmliarsefc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm21",
@@ -483,7 +503,8 @@ export default {
    "visitante": "tmmamndelnortef",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm22",
@@ -497,7 +518,8 @@ export default {
    "visitante": "tmlosturros",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm23",
@@ -511,7 +533,8 @@ export default {
    "visitante": "tmrsg",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pm24",
@@ -525,7 +548,8 @@ export default {
    "visitante": "tmjaggerleverku",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf1",
@@ -539,7 +563,8 @@ export default {
    "visitante": "tfbotineras",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf2",
@@ -553,7 +578,8 @@ export default {
    "visitante": "tfbrancafc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf3",
@@ -567,7 +593,8 @@ export default {
    "visitante": "tfabogadasfc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf4",
@@ -581,7 +608,8 @@ export default {
    "visitante": "tfemunahfc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf5",
@@ -595,7 +623,8 @@ export default {
    "visitante": "tfabogadasfc",
    "gl": null,
    "gv": null,
-   "jugado": false
+   "jugado": false,
+   "fase": "grupo"
   },
   {
    "id": "pf6",
@@ -607,6 +636,425 @@ export default {
    "grupo": "B",
    "local": "tfbrancafc",
    "visitante": "tfemunahfc",
+   "gl": null,
+   "gv": null,
+   "jugado": false,
+   "fase": "grupo"
+  },
+  {
+   "id": "mo_c1",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "cuartos",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 1,
+    "label": "1º A"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 2,
+    "label": "2º B"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_c2",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "cuartos",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "C",
+    "pos": 1,
+    "label": "1º C"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "D",
+    "pos": 2,
+    "label": "2º D"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_c3",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "cuartos",
+   "orden": 3,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 1,
+    "label": "1º B"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 2,
+    "label": "2º A"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_c4",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "cuartos",
+   "orden": 4,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "D",
+    "pos": 1,
+    "label": "1º D"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "C",
+    "pos": 2,
+    "label": "2º C"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_s1",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "semi",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mo_c1",
+    "label": "Ganador C1"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mo_c2",
+    "label": "Ganador C2"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_s2",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "semi",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mo_c3",
+    "label": "Ganador C3"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mo_c4",
+    "label": "Ganador C4"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mo_f",
+   "categoria": "Masculino",
+   "bracket": "oro",
+   "fase": "final",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mo_s1",
+    "label": "Ganador SF1"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mo_s2",
+    "label": "Ganador SF2"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_c1",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "cuartos",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 3,
+    "label": "3º A"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 4,
+    "label": "4º B"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_c2",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "cuartos",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "C",
+    "pos": 3,
+    "label": "3º C"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "D",
+    "pos": 4,
+    "label": "4º D"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_c3",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "cuartos",
+   "orden": 3,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 3,
+    "label": "3º B"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 4,
+    "label": "4º A"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_c4",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "cuartos",
+   "orden": 4,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "D",
+    "pos": 3,
+    "label": "3º D"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "C",
+    "pos": 4,
+    "label": "4º C"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_s1",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "semi",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mp_c1",
+    "label": "Ganador C1"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mp_c2",
+    "label": "Ganador C2"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_s2",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "semi",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mp_c3",
+    "label": "Ganador C3"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mp_c4",
+    "label": "Ganador C4"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "mp_f",
+   "categoria": "Masculino",
+   "bracket": "plata",
+   "fase": "final",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "mp_s1",
+    "label": "Ganador SF1"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "mp_s2",
+    "label": "Ganador SF2"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "fo_s1",
+   "categoria": "Femenino",
+   "bracket": "oro",
+   "fase": "semi",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 1,
+    "label": "1º A"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 2,
+    "label": "2º B"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "fo_s2",
+   "categoria": "Femenino",
+   "bracket": "oro",
+   "fase": "semi",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 1,
+    "label": "1º B"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 2,
+    "label": "2º A"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "fo_f",
+   "categoria": "Femenino",
+   "bracket": "oro",
+   "fase": "final",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "win",
+    "match": "fo_s1",
+    "label": "Ganador SF1"
+   },
+   "visitante": {
+    "from": "win",
+    "match": "fo_s2",
+    "label": "Ganador SF2"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "fp_f",
+   "categoria": "Femenino",
+   "bracket": "plata",
+   "fase": "final",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 3,
+    "label": "3º A"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 3,
+    "label": "3º B"
+   },
    "gl": null,
    "gv": null,
    "jugado": false
