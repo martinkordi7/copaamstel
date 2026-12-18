@@ -1104,5 +1104,14 @@ export default {
    "jugado": false
   }
  ],
- "updated": 0
+ "updated": 0,
+ "prode": {
+  "abierto": true,
+  "reglas": {
+   "exacto": 3,
+   "ganador": 1,
+   "campeon": 5
+  },
+  "jugadores": []
+ }
 };

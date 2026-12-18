@@ -51,7 +51,7 @@ main{padding:24px 0 48px}
 <div><h1 id="tTitulo">Copa Amstel</h1><p id="tSub">Resultados y tabla de posiciones</p></div>
 <div class="act"><span id="upd" role="status">Cargando…</span><button type="button" class="gold" id="btnAdmin">Modo organizador</button></div>
 </div>
-<nav class="tabs" aria-label="Secciones"><a href="#tabla">Tabla</a><a href="#fixture">Fixture y resultados</a><a href="#playoffs">Playoffs</a><a href="#equipos" data-admin hidden>Equipos</a><a href="#ajustes" data-admin hidden>Ajustes</a></nav>
+<nav class="tabs" aria-label="Secciones"><a href="#tabla">Tabla</a><a href="#fixture">Fixture y resultados</a><a href="#playoffs">Playoffs</a><a href="#prode">Prode</a><a href="#equipos" data-admin hidden>Equipos</a><a href="#ajustes" data-admin hidden>Ajustes</a></nav>
 </div>
 </header>
 
@@ -154,6 +154,34 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 </section>
 
 <style>
+#v-prode .pstatus{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px}
+#v-prode .pstatus.open{background:var(--okbg);color:var(--ok)}
+#v-prode .pstatus.closed{background:#fde3e0;color:#8a1c14}
+.pgroup{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.pgroup h4{font:700 12px Montserrat,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 54px 12px 54px minmax(0,1fr);align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .pteam{font:600 16px "Barlow Condensed",sans-serif;line-height:1.1}
+.prow .pteam.v{text-align:right}
+.prow .pdash{text-align:center;color:var(--mut)}
+.prow input{width:54px;min-height:40px;text-align:center;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:17px;padding:0}
+.prow .fixed{display:block;text-align:center;font:700 18px Anton,sans-serif;color:var(--navy)}
+.prow .pmeta{grid-column:1/-1;font-size:11px;color:var(--mut);text-align:center}
+.prow.done .pteam{color:var(--mut)}
+.prow .preal{color:var(--red);font-weight:700}
+.champbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:4px}
+.champpick{display:grid;gap:6px;font-weight:600;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.champpick select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink)}
+.champpick.lk b{font:400 20px/1 Anton,sans-serif;color:var(--gold)}
+#v-prode tr.me td{background:#fdf6df}
+.psave{position:sticky;bottom:0;background:var(--cream);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
+</style>
+<section class="view" id="v-prode">
+<div class="head"><h2>Prode</h2><span id="prodeStatus"></span></div>
+<div id="prodeBody"></div>
+</section>
+
+<style>
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
 .trow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center}
 .trow input,.trow select,.form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%;background:#fff;color:var(--ink)}
@@ -196,6 +224,11 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 <button type="button" id="btnSync">Actualizar playoffs al nuevo formato</button>
 <p class="note" id="syncMsg" role="status"></p>
 </div>
+<div class="card"><h3>Prode</h3>
+<p class="note" id="prodeAdminInfo"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="btnProde"></button><span class="note" id="prodeAdminMsg" role="status"></span></div>
+<div id="prodeAdminList" style="margin-top:12px"></div>
+</div>
 <div class="card"><h3>Copia de seguridad</h3>
 <p class="note">Bajá un archivo con todos los datos antes de cambios grandes. Si algo sale mal, lo restaurás desde acá.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="btnBackup">Descargar copia</button><label class="note" style="display:flex;align-items:center;gap:8px"><input type="file" id="fileRestore" accept="application/json,.json"> Restaurar desde archivo</label></div>
@@ -229,7 +262,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API='/api/data';
 let D=null,pin=null,view='tabla',cat='Masculino',busy=false;
+let prodeId=null,prodeCode=null,prodeNombre=null,myProde=null,myProdeLoaded=false;
 try{pin=sessionStorage.getItem('copaPin')}catch(e){}
+try{prodeId=localStorage.getItem('prodeId');prodeCode=localStorage.getItem('prodeCode');prodeNombre=localStorage.getItem('prodeNombre')}catch(e){}
 
 const team=id=>D.equipos.find(t=>t.id===id)||{nombre:'?',id:''};
 const initials=n=>String(n).split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -320,7 +355,7 @@ ${hasLogo(t)?'<button type="button" data-dellogo>Quitar escudo</button>':''}
 <div class="full catrow"><label class="note">Categoría <select name="categoria" aria-label="Categoría">${CATORDER.map(x=>`<option${x===catOf(t)?' selected':''}>${x}</option>`).join('')}</select></label><button type="submit" class="prim">Guardar</button><span class="note" role="status"></span></div></form>`).join('');
   }).join('');
 }
-function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);renderChampEdit()}
+function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);renderChampEdit();renderProdeAdmin()}
 let champDraft=null;
 function champReset(){champDraft=((D.config&&D.config.campeones)||[]).map(x=>({edicion:x.edicion||'',equipo:x.equipo||'',logo:x.logo||''}))}
 function syncChampDOM(){if(!champDraft)return;document.querySelectorAll('#champEdit .champrow').forEach(row=>{const i=+row.dataset.i;if(champDraft[i]){champDraft[i].equipo=row.querySelector('[data-cf=equipo]').value;champDraft[i].edicion=row.querySelector('[data-cf=edicion]').value}})}
@@ -352,7 +387,63 @@ function rPlayoffs(){ensureCat();renderCatSw('catswPlay');
     return `<div class="bracket ${b}"><h3>${bn}</h3>`+fs.map(f=>`<div class="round"><h4>${FN[f]||f}</h4>${bm.filter(m=>m.fase===f).sort((x,y)=>(x.orden||0)-(y.orden||0)).map(playoffCard).join('')}</div>`).join('')+'</div>';
   }).join('')+'</div>';
 }
-const R={tabla:rTabla,fixture:rFixture,playoffs:rPlayoffs,equipos:rEquipos,ajustes:rAjustes};
+function catGroupsComplete(c){const ms=D.partidos.filter(m=>mcat(m)===c&&!m.bracket);return ms.length>0&&ms.every(m=>m.jugado)}
+async function sendProde(op,extra){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op,...extra})});const d=await r.json().catch(()=>({error:'Respuesta inválida del servidor'}));if(!r.ok)throw new Error(d.error||'No se pudo guardar');if(d.data)D=d.data;return d}
+function clearProde(){prodeId=prodeCode=prodeNombre=null;myProde=null;myProdeLoaded=false;try{localStorage.removeItem('prodeId');localStorage.removeItem('prodeCode');localStorage.removeItem('prodeNombre')}catch(e){}}
+async function loadMyProde(){try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'prode_mios',jugadorId:prodeId,codigo:prodeCode})});const d=await r.json();if(d&&d.ok){myProde={preds:d.preds||{},campeon:d.campeon||{}};render(true)}else{clearProde();render(true)}}catch(e){}}
+function predRow(m){const c=mcat(m),isBr=!!m.bracket;
+ const A=isBr?sideTeam(m.local,c):{id:m.local,name:team(m.local).nombre};
+ const B=isBr?sideTeam(m.visitante,c):{id:m.visitante,name:team(m.visitante).nombre};
+ const ready=isBr?!!(A.id&&B.id):true,locked=m.jugado||!ready||!D.prode.abierto;
+ const mp=myProde&&myProde.preds?myProde.preds[m.id]:null,pg=mp&&mp.gl!=null?mp.gl:'',pv=mp&&mp.gv!=null?mp.gv:'';
+ const cell=(side,val)=>locked?`<span class="fixed">${val!==''?val:'·'}</span>`:`<input type="number" min="0" max="99" inputmode="numeric" data-pid="${esc(m.id)}" data-side="${side}" value="${val}" aria-label="Goles">`;
+ let meta='';if(m.jugado)meta=`Resultado real: <span class="preal">${m.gl}-${m.gv}</span>`;else if(!ready)meta='Se habilita cuando estén definidos los equipos';else if(!D.prode.abierto)meta='Pronósticos cerrados';
+ return `<div class="prow${m.jugado?' done':''}"><span class="pteam">${esc(A.name||A.label||'A definir')}</span>${cell('gl',pg)}<span class="pdash">-</span>${cell('gv',pv)}<span class="pteam v">${esc(B.name||B.label||'A definir')}</span>${meta?`<span class="pmeta">${meta}</span>`:''}</div>`;
+}
+function champSelect(c,br){const key=c+'|'+br,locked=catGroupsComplete(c)||!D.prode.abierto,cur=myProde&&myProde.campeon?myProde.campeon[key]||'':'';
+ if(locked){const t=cur?team(cur):null;return `<div class="champpick lk"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><b>${t?esc(t.nombre):'(sin pronóstico)'}</b></div>`}
+ const ts=D.equipos.filter(t=>catOf(t)===c).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ return `<label class="champpick"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><select data-champ="${esc(key)}"><option value="">— Elegí —</option>${ts.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.nombre)}</option>`).join('')}</select></label>`;
+}
+function prodeTabla(){const js=(D.prode&&D.prode.jugadores)||[];if(!js.length)return '<p class="note">Todavía no hay jugadores anotados en el prode.</p>';
+ return `<div class="gcard"><table><thead><tr><th>#</th><th class="tm">Jugador</th><th>Aciertos</th><th>Exactos</th><th>Puntos</th></tr></thead><tbody>${js.map((j,i)=>`<tr${j.id===prodeId?' class="me"':''}><td>${i+1}</td><td class="tm">${esc(j.nombre)}${j.id===prodeId?' · vos':''}</td><td>${j.aciertos||0}</td><td>${j.exactos||0}</td><td class="pts">${j.puntos||0}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function rProde(){const P=D.prode||{abierto:true,jugadores:[],reglas:{}};
+ $('prodeStatus').innerHTML=`<span class="pstatus ${P.abierto?'open':'closed'}">${P.abierto?'Pronósticos abiertos':'Pronósticos cerrados'}</span>`;
+ if(prodeId&&!myProdeLoaded){myProdeLoaded=true;loadMyProde()}
+ const R2=P.reglas||{};let h=`<p class="note">Reglas: resultado exacto <b>${R2.exacto??3}</b> pts · acertar el ganador <b>${R2.ganador??1}</b> pt · campeón acertado <b>${R2.campeon??5}</b> pts. El pronóstico de cada partido se cierra cuando se carga su resultado.</p>`;
+ if(!prodeId){
+   h+=`<form class="form" id="prodeReg"><h3>Anotate al prode</h3>
+<label>Tu nombre<input id="pregNombre" maxlength="24" autocomplete="off" ${P.abierto?'':'disabled'}></label>
+<label>Elegí un código personal (4 a 8 letras o números)<input id="pregCodigo" maxlength="8" autocomplete="off" ${P.abierto?'':'disabled'}></label>
+<div><button type="submit" class="prim" ${P.abierto?'':'disabled'}>Anotarme</button> <span class="note" id="pregMsg" role="status"></span></div>
+<p class="note">Guardá tu código: lo vas a necesitar para editar tus pronósticos desde este u otro dispositivo.</p></form>`;
+   if(!P.abierto)h+='<p class="note">El prode está cerrado, ya no se puede anotar.</p>';
+ }else{
+   h+=`<div class="banner"><span>Jugás como <b>${esc(prodeNombre||'vos')}</b>.</span><button type="button" id="prodeSalir" style="margin-left:auto">Cambiar jugador</button></div>`;
+   if(P.abierto){
+     h+=`<form id="prodeForm">`;
+     const FO={cuartos:1,semi:2,final:3},BO={oro:0,plata:1};
+     for(const c of cats()){
+       const gm=D.partidos.filter(m=>mcat(m)===c&&!m.bracket).slice().sort((a,b)=>(a.fecha-b.fecha)||(a.cancha-b.cancha));
+       const bm=D.partidos.filter(m=>mcat(m)===c&&m.bracket).slice().sort((a,b)=>(BO[a.bracket]-BO[b.bracket])||(FO[a.fase]-FO[b.fase])||(a.orden||0)-(b.orden||0));
+       if(gm.length)h+=`<div class="pgroup"><h4>${esc(c)} · Fase de grupos</h4>${gm.map(predRow).join('')}</div>`;
+       if(bm.length)h+=`<div class="pgroup"><h4>${esc(c)} · Playoffs</h4>${bm.map(predRow).join('')}</div>`;
+       const brs=[...new Set(bm.map(m=>m.bracket))];
+       if(brs.length)h+=`<div class="pgroup"><h4>${esc(c)} · Campeones (bonus)</h4><div class="champbox">${['oro','plata'].filter(b=>brs.includes(b)).map(b=>champSelect(c,b)).join('')}</div></div>`;
+     }
+     h+=`<div class="psave"><button type="submit" class="prim">Guardar mis pronósticos</button><span class="note" id="prodeFormMsg" role="status"></span></div></form>`;
+   }else h+='<p class="note">Los pronósticos están cerrados. Mirá cómo quedó la tabla 👇</p>';
+ }
+ h+=`<h3 class="cath">Tabla del prode</h3>${prodeTabla()}`;
+ $('prodeBody').innerHTML=h;
+}
+function renderProdeAdmin(){const P=D.prode||{jugadores:[],abierto:true};const info=$('prodeAdminInfo');if(!info)return;
+ info.textContent=`${P.jugadores.length} jugador(es) anotado(s). Estado: ${P.abierto?'ABIERTOS':'CERRADOS'}.`;
+ $('btnProde').textContent=P.abierto?'Cerrar pronósticos':'Abrir pronósticos';
+ $('prodeAdminList').innerHTML=P.jugadores.length?('<div class="list">'+P.jugadores.slice().sort((a,b)=>(b.puntos||0)-(a.puntos||0)).map(j=>`<div class="trow"><span>${esc(j.nombre)} — ${j.puntos||0} pts</span><button type="button" data-prodedel="${esc(j.id)}">Quitar</button></div>`).join('')+'</div>'):'<p class="note">Nadie anotado todavía.</p>';
+}
+const R={tabla:rTabla,fixture:rFixture,playoffs:rPlayoffs,prode:rProde,equipos:rEquipos,ajustes:rAjustes};
 function render(force){
   if(!D)return;rHeader();
   if(!force&&document.activeElement&&document.activeElement.closest('form'))return; // no pisar lo que alguien está escribiendo
@@ -406,6 +497,15 @@ document.addEventListener('submit',async e=>{
   if(f.id==='champForm'){e.preventDefault();syncChampDOM();$('champMsg').textContent='Guardando…';
     try{await send('config',{cambios:{campeones:champDraft.filter(x=>x.equipo.trim())}});champDraft=null;$('champMsg').textContent='Campeones guardados.';render(true)}
     catch(err){$('champMsg').textContent=err.message}return}
+  if(f.id==='prodeReg'){e.preventDefault();const msg=$('pregMsg'),nombre=$('pregNombre').value.trim(),codigo=$('pregCodigo').value.trim();msg.textContent='Anotando…';
+    try{const d=await sendProde('prode_anotar',{nombre,codigo});prodeId=d.jugadorId;prodeCode=codigo;prodeNombre=d.nombre||nombre;myProde={preds:{},campeon:{}};myProdeLoaded=true;
+      try{localStorage.setItem('prodeId',prodeId);localStorage.setItem('prodeCode',prodeCode);localStorage.setItem('prodeNombre',prodeNombre)}catch(er){}render(true)}
+    catch(err){msg.textContent=err.message}return}
+  if(f.id==='prodeForm'){e.preventDefault();const msg=$('prodeFormMsg');msg.textContent='Guardando…';
+    const preds={};f.querySelectorAll('input[data-pid]').forEach(inp=>{const id=inp.dataset.pid;if(!preds[id])preds[id]={};preds[id][inp.dataset.side]=inp.value===''?null:Number(inp.value)});
+    const campeon={};f.querySelectorAll('select[data-champ]').forEach(s=>{campeon[s.dataset.champ]=s.value});
+    try{const d=await sendProde('prode_guardar',{jugadorId:prodeId,codigo:prodeCode,preds,campeon});myProde={preds:d.preds||{},campeon:d.campeon||{}};myProdeLoaded=true;msg.textContent='¡Pronósticos guardados! Podés seguir editando hasta que se cargue el resultado de cada partido.'}
+    catch(err){msg.textContent=err.message}return}
 });
 document.addEventListener('change',async e=>{
   const inp=e.target;
@@ -422,6 +522,9 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){cat=b.dataset.cat;render(true);return}
+  if(b.id==='prodeSalir'){clearProde();render(true);return}
+  if(b.id==='btnProde'){const m=$('prodeAdminMsg');m.textContent='Guardando…';try{await send('prode_config',{cambios:{abierto:!(D.prode&&D.prode.abierto)}});m.textContent='Listo.';render(true)}catch(err){m.textContent=err.message}return}
+  if(b.dataset.prodedel){if(!confirm('¿Quitar a este jugador del prode? Se pierden sus pronósticos.'))return;try{await send('prode_config',{cambios:{borrar:b.dataset.prodedel}});render(true)}catch(err){}return}
   if(b.id==='addChamp'){syncChampDOM();if(champDraft===null)champReset();champDraft.push({edicion:'',equipo:'',logo:''});renderChampEdit();return}
   if(b.dataset.champdel){syncChampDOM();champDraft.splice(+b.closest('.champrow').dataset.i,1);renderChampEdit();return}
   if(b.dataset.champdellogo){syncChampDOM();champDraft[+b.closest('.champrow').dataset.i].logo='';renderChampEdit();return}
