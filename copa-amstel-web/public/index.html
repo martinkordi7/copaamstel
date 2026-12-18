@@ -145,6 +145,9 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .round h4{font:700 12px Montserrat,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
 .round .match{margin-bottom:8px}
 .ph{color:var(--mut);font-style:italic}
+.match .cuota{display:inline-block;font:700 13px Montserrat,sans-serif;background:var(--navy);color:var(--gold);border-radius:7px;padding:3px 8px;flex:none;line-height:1.2}
+.match .side.v .cuota{order:-1}
+.cuonote{font-size:12px;color:var(--mut);margin-top:8px}
 </style>
 <section class="view" id="v-playoffs">
 <div class="head"><h2>Playoffs</h2></div>
@@ -369,13 +372,30 @@ function renderChampEdit(){const el=$('champEdit');if(!el)return;if(champDraft==
 ${hasLogo(x)?'<button type="button" data-champdellogo>Quitar escudo</button>':''}
 <button type="button" data-champdel>Quitar campeón</button><span class="note" data-cmsg role="status"></span></div></div>`).join(''):'<p class="note">Todavía no hay campeones cargados. Tocá "Agregar campeón".</p>';}
 
+function teamPow(tid){const t=team(tid);if(!t||!t.grupo)return null;const c=catOf(t);if(!groupComplete(c,t.grupo))return null;const r=standings(c,t.grupo).find(x=>x.t.id===tid);return r?r.pts+0.4*(r.gf-r.gc):null}
+function pwin(a,b){const pa=teamPow(a),pb=teamPow(b);if(pa==null||pb==null)return null;const p=1/(1+Math.exp(-(pa-pb)/6));return Math.max(0.15,Math.min(0.85,p))}
+function cuota(a,b){const p=pwin(a,b);return p==null?null:1/(p*1.10)}
+function cupStarted(c,br){return D.partidos.some(m=>mcat(m)===c&&m.bracket===br&&m.jugado)}
+function winnerDist(m){const c=mcat(m);
+ if(m.jugado&&m.gl!==m.gv){const w=sideTeam(m.gl>m.gv?m.local:m.visitante,c);return w.id?{[w.id]:1}:null}
+ const L=sideDist(m.local,c),R=sideDist(m.visitante,c);if(!L||!R)return null;
+ const out={};for(const ta in L)for(const tb in R){const w=pwin(ta,tb);if(w==null)return null;out[ta]=(out[ta]||0)+L[ta]*R[tb]*w;out[tb]=(out[tb]||0)+L[ta]*R[tb]*(1-w)}return out}
+function sideDist(ref,c){if(typeof ref==='string')return {[ref]:1};if(!ref||typeof ref!=='object')return null;
+ if(ref.from==='pos'){const sd=sideTeam(ref,c);return sd.id?{[sd.id]:1}:null}
+ if(ref.from==='win'){const m=D.partidos.find(x=>x.id===ref.match);return m?winnerDist(m):null}
+ if(ref.from==='lose'){const m=D.partidos.find(x=>x.id===ref.match);if(m&&m.jugado&&m.gl!==m.gv){const l=sideTeam(m.gl>m.gv?m.visitante:m.local,c);return l.id?{[l.id]:1}:null}return null}
+ return null}
+function cupTeams(c,br){const ids=new Set();for(const m of D.partidos.filter(x=>mcat(x)===c&&x.bracket===br))for(const ref of [m.local,m.visitante]){const sd=typeof ref==='string'?{id:ref}:sideTeam(ref,c);if(sd.id)ids.add(sd.id)}
+ return ids.size?[...ids]:D.equipos.filter(t=>catOf(t)===c).map(t=>t.id)}
+function champOdds(c,br){const f=D.partidos.find(m=>mcat(m)===c&&m.bracket===br&&m.fase==='final');if(!f)return null;const d=winnerDist(f);if(!d)return null;const out={};for(const t in d){if(d[t]>0)out[t]=1/(Math.max(0.01,Math.min(0.97,d[t]))*1.10)}return out}
 function sideHTML(sd){return sd.team?`${logo(sd.team)}<span>${esc(sd.name)}</span>`:`<span class="ph">${esc(sd.label||'A definir')}</span>`}
 function playoffCard(m){const c=mcat(m),A=sideTeam(m.local,c),B=sideTeam(m.visitante,c),done=m.jugado,ready=A.id&&B.id;
   const wa=done&&m.gl>m.gv,wb=done&&m.gv>m.gl;
+  const ca=(ready&&!done)?cuota(A.id,B.id):null,cb=(ready&&!done)?cuota(B.id,A.id):null,pill=v=>v?`<span class="cuota">${v.toFixed(2)}</span>`:'';
   return `<div class="match${done?' done':''}">
-<div class="side ${wa?'win':''}">${sideHTML(A)}</div>
+<div class="side ${wa?'win':''}">${sideHTML(A)}${pill(ca)}</div>
 <div class="sc${done?'':' vs'}">${done?`${m.gl} - ${m.gv}`:'vs'}</div>
-<div class="side v ${wb?'win':''}">${sideHTML(B)}</div>
+<div class="side v ${wb?'win':''}">${sideHTML(B)}${pill(cb)}</div>
 ${pin?(ready?edForm(m,A.team?initials(A.name):'L',B.team?initials(B.name):'V'):'<div class="meta"><span>Se habilita cuando estén definidos los dos equipos</span></div>'):''}
 </div>`}
 function rPlayoffs(){ensureCat();renderCatSw('catswPlay');
@@ -386,7 +406,7 @@ function rPlayoffs(){ensureCat();renderCatSw('catswPlay');
     const bm=ms.filter(m=>m.bracket===b);if(!bm.length)return '';
     const fs=[...new Set(bm.map(m=>m.fase))].sort((x,y)=>FO[x]-FO[y]);
     return `<div class="bracket ${b}"><h3>${bn}</h3>`+fs.map(f=>`<div class="round"><h4>${FN[f]||f}</h4>${bm.filter(m=>m.fase===f).sort((x,y)=>(x.orden||0)-(y.orden||0)).map(playoffCard).join('')}</div>`).join('')+'</div>';
-  }).join('')+'</div>';
+  }).join('')+'</div><p class="cuonote">Las cuotas al lado de cada equipo son estimadas según el rendimiento en los grupos (puntos y diferencia de gol). Solo por diversión.</p>';
 }
 function catGroupsComplete(c){const ms=D.partidos.filter(m=>mcat(m)===c&&!m.bracket);return ms.length>0&&ms.every(m=>m.jugado)}
 async function sendProde(op,extra){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op,...extra})});const d=await r.json().catch(()=>({error:'Respuesta inválida del servidor'}));if(!r.ok)throw new Error(d.error||'No se pudo guardar');if(d.data)D=d.data;return d}
@@ -401,10 +421,11 @@ function predRow(m){const c=mcat(m),isBr=!!m.bracket;
  let meta='';if(m.jugado)meta=`Resultado real: <span class="preal">${m.gl}-${m.gv}</span>`;else if(!ready)meta='Se habilita cuando estén definidos los equipos';else if(!D.prode.abierto)meta='Pronósticos cerrados';
  return `<div class="prow${m.jugado?' done':''}"><span class="pteam">${esc(A.name||A.label||'A definir')}</span>${cell('gl',pg)}<span class="pdash">-</span>${cell('gv',pv)}<span class="pteam v">${esc(B.name||B.label||'A definir')}</span>${meta?`<span class="pmeta">${meta}</span>`:''}</div>`;
 }
-function champSelect(c,br){const key=c+'|'+br,locked=catGroupsComplete(c)||!D.prode.abierto,cur=myProde&&myProde.campeon?myProde.campeon[key]||'':'';
+function champSelect(c,br){const key=c+'|'+br,locked=!D.prode.abierto||cupStarted(c,br),cur=myProde&&myProde.campeon?myProde.campeon[key]||'':'';
  if(locked){if(!cur)return '';return `<div class="champpick lk"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><b>${esc(team(cur).nombre)}</b></div>`}
- const ts=D.equipos.filter(t=>catOf(t)===c).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
- return `<label class="champpick"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><select data-champ="${esc(key)}"><option value="">— Elegí —</option>${ts.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.nombre)}</option>`).join('')}</select></label>`;
+ const odds=champOdds(c,br)||{},ids=cupTeams(c,br).slice().sort((a,b)=>((odds[a]??999)-(odds[b]??999))||team(a).nombre.localeCompare(team(b).nombre));
+ const opt=t=>{const o=odds[t];return `<option value="${esc(t)}"${t===cur?' selected':''}>${esc(team(t).nombre)}${o?' — cuota '+o.toFixed(2):''}</option>`};
+ return `<label class="champpick"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)} <small style="color:var(--mut);font-weight:400">(la cuota está al lado de cada equipo)</small></span><select data-champ="${esc(key)}"><option value="">— Elegí —</option>${ids.map(opt).join('')}</select></label>`;
 }
 function prodeTabla(){const js=(D.prode&&D.prode.jugadores)||[];if(!js.length)return '<p class="note">Todavía no hay jugadores anotados en el prode.</p>';
  return `<div class="gcard"><table><thead><tr><th>#</th><th class="tm">Jugador</th><th>Aciertos</th><th>Exactos</th><th>Puntos</th></tr></thead><tbody>${js.map((j,i)=>`<tr${j.id===prodeId?' class="me"':''}><td>${i+1}</td><td class="tm">${esc(j.nombre)}${j.id===prodeId?' · vos':''}</td><td>${j.aciertos||0}</td><td>${j.exactos||0}</td><td class="pts">${j.puntos||0}</td></tr>`).join('')}</tbody></table></div>`;

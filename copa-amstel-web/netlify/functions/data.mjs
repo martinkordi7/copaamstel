@@ -43,6 +43,9 @@ function catGroupsComplete(d, c) {
   const ms = d.partidos.filter((m) => mcat(m) === c && !m.bracket);
   return ms.length > 0 && ms.every((m) => m.jugado);
 }
+function cupStarted(d, c, br) {
+  return d.partidos.some((m) => mcat(m) === c && m.bracket === br && m.jugado);
+}
 function standings(d, categoria, g) {
   const T = {};
   d.equipos.filter((t) => catOf(t) === categoria && t.grupo === g).forEach((t) => (T[t.id] = { t, gf: 0, gc: 0, pts: 0 }));
@@ -100,7 +103,7 @@ export function publicView(d) {
     const preds = {};
     for (const [mid, p] of Object.entries(j.preds || {})) { const m = d.partidos.find((x) => x.id === mid); if (m && m.jugado) preds[mid] = p; }
     const campeon = {};
-    for (const [k, tid] of Object.entries(j.campeon || {})) { const [cat] = k.split("|"); if (catGroupsComplete(d, cat)) campeon[k] = tid; }
+    for (const [k, tid] of Object.entries(j.campeon || {})) { const [cat, br] = k.split("|"); if (cupStarted(d, cat, br)) campeon[k] = tid; }
     const s = scoreJugador(d, j);
     return { id: j.id, nombre: j.nombre, puntos: s.pts, aciertos: s.aciertos, exactos: s.exactos, preds, campeon };
   }).sort((a, b) => b.puntos - a.puntos || b.exactos - a.exactos || a.nombre.localeCompare(b.nombre));
@@ -210,7 +213,7 @@ export function applyProde(cur, body) {
     for (const [k, tid] of Object.entries(campeon)) {
       const [cat, br] = k.split("|");
       if (!["Masculino", "Femenino"].includes(cat) || !["oro", "plata"].includes(br)) continue;
-      if (catGroupsComplete(d, cat)) continue; // ya empezaron los playoffs: bloqueado
+      if (cupStarted(d, cat, br)) continue; // ya empezaron los playoffs de esa copa: bloqueado
       if (tid === "" || tid === null) { delete j.campeon[k]; continue; }
       if (d.equipos.some((e) => e.id === tid && catOf(e) === cat)) j.campeon[k] = tid;
     }
