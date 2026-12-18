@@ -82,7 +82,9 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .champs svg{width:64px;height:64px}
 .champs h2{font-size:28px;color:var(--gold)}
 .champs ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.champs li{background:var(--cream);color:var(--navy);border-radius:12px;padding:8px 14px;display:flex;align-items:baseline;gap:10px}
+.champs li{background:var(--cream);color:var(--navy);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.champs li .clogo{width:32px;height:32px;border-radius:8px;overflow:hidden;background:var(--navy);display:grid;place-items:center;flex:none}
+.champs li .clogo img{width:100%;height:100%;object-fit:contain}
 .champs li small{font:700 12px Montserrat,sans-serif;color:var(--red);letter-spacing:1px;text-transform:uppercase}
 .champs li b{font:400 24px/1 Anton,sans-serif}
 </style>
@@ -147,7 +149,7 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 <section class="view" id="v-playoffs">
 <div class="head"><h2>Playoffs</h2></div>
 <div class="catsw" id="catswPlay"></div>
-<p class="note">Los cruces se completan solos a medida que se cargan los resultados. En Oro juegan 1º y 2º de cada grupo; en Plata, 3º y 4º. Los resultados de cada llave se cargan cuando los dos equipos ya están definidos.</p>
+<p class="note">Los cruces se completan solos a medida que se cargan los resultados. En el masculino, Oro lo juegan los 1º y 2º de cada grupo y Plata los 3º y 4º. En el femenino, las que pierden las semifinales de Oro bajan a la Copa de Plata. Cada llave se habilita cuando sus dos equipos están definidos.</p>
 <div id="playoffs"></div>
 </section>
 
@@ -163,6 +165,10 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .form label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .card h3{font-size:24px;margin-bottom:10px}
+.champrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.champrow input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%;background:#fff;color:var(--ink)}
+.champrow .crow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:560px){.champrow{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-equipos">
 <div class="head"><h2>Equipos</h2><span class="note">Cambiá nombres, grupo o el link del escudo (debe empezar con https://).</span></div>
@@ -176,10 +182,20 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 <label>Título<input id="cTitulo" maxlength="80"></label>
 <label>Subtítulo<input id="cSub" maxlength="80"></label>
 <label>Día de juego (se muestra arriba)<input id="cDia" maxlength="80" placeholder="Ej.: Sábado 13 de diciembre"></label>
-<label>Campeones (uno por línea: edición — equipo)<textarea id="cCamp" rows="3" style="min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="1ª edición — Kpuzzi"></textarea></label>
 <label>Clasifican por grupo<select id="cClas"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <div><button type="submit" class="prim">Guardar ajustes</button> <span class="note" id="cfgMsg" role="status"></span></div>
 </form></div>
+<div class="card"><h3>Campeones de ediciones anteriores</h3>
+<p class="note">Cargá los campeones de otras ediciones y subí su escudo. Acordate de tocar "Guardar campeones".</p>
+<form class="form" id="champForm" style="max-width:none">
+<div id="champEdit"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="addChamp">Agregar campeón</button><button type="submit" class="prim">Guardar campeones</button><span class="note" id="champMsg" role="status"></span></div>
+</form></div>
+<div class="card"><h3>Playoffs</h3>
+<p class="note">Aplica el formato de cruces actualizado (Oro y Plata sembrados en el masculino, y femenino con descenso) sin borrar los resultados de los grupos ya cargados. Usalo una sola vez después de actualizar la web.</p>
+<button type="button" id="btnSync">Actualizar playoffs al nuevo formato</button>
+<p class="note" id="syncMsg" role="status"></p>
+</div>
 <div class="card"><h3>Copia de seguridad</h3>
 <p class="note">Bajá un archivo con todos los datos antes de cambios grandes. Si algo sale mal, lo restaurás desde acá.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="btnBackup">Descargar copia</button><label class="note" style="display:flex;align-items:center;gap:8px"><input type="file" id="fileRestore" accept="application/json,.json"> Restaurar desde archivo</label></div>
@@ -256,7 +272,7 @@ function rHeader(){
 }
 function rTabla(){
   const q=Number(D.config.clasifican)||0,ch=(D.config.campeones||[]).filter(x=>x&&x.equipo);
-  $('champs').hidden=!ch.length;$('champList').innerHTML=ch.map(x=>`<li>${x.edicion?`<small>${esc(x.edicion)}</small>`:''}<b>${esc(x.equipo)}</b></li>`).join('');
+  $('champs').hidden=!ch.length;$('champList').innerHTML=ch.map(x=>`<li>${hasLogo(x)?`<span class="clogo" aria-hidden="true"><img src="${esc(x.logo)}" alt=""></span>`:''}${x.edicion?`<small>${esc(x.edicion)}</small>`:''}<b>${esc(x.equipo)}</b></li>`).join('');
   ensureCat();renderCatSw('catswTabla');
   const gl=groupsOf(cat);
   $('groups').innerHTML=gl.length?gl.map(g=>{const st=standings(cat,g);const mg=D.partidos.filter(m=>mcat(m)===cat&&m.grupo===g);
@@ -304,7 +320,18 @@ ${hasLogo(t)?'<button type="button" data-dellogo>Quitar escudo</button>':''}
 <div class="full catrow"><label class="note">Categoría <select name="categoria" aria-label="Categoría">${CATORDER.map(x=>`<option${x===catOf(t)?' selected':''}>${x}</option>`).join('')}</select></label><button type="submit" class="prim">Guardar</button><span class="note" role="status"></span></div></form>`).join('');
   }).join('');
 }
-function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);$('cCamp').value=(c.campeones||[]).map(x=>(x.edicion?x.edicion+' — ':'')+x.equipo).join('\n')}
+function rAjustes(){const c=D.config;$('cTitulo').value=c.titulo||'';$('cSub').value=c.subtitulo||'';$('cDia').value=c.dia||'';$('cClas').value=String(c.clasifican??2);renderChampEdit()}
+let champDraft=null;
+function champReset(){champDraft=((D.config&&D.config.campeones)||[]).map(x=>({edicion:x.edicion||'',equipo:x.equipo||'',logo:x.logo||''}))}
+function syncChampDOM(){if(!champDraft)return;document.querySelectorAll('#champEdit .champrow').forEach(row=>{const i=+row.dataset.i;if(champDraft[i]){champDraft[i].equipo=row.querySelector('[data-cf=equipo]').value;champDraft[i].edicion=row.querySelector('[data-cf=edicion]').value}})}
+function renderChampEdit(){const el=$('champEdit');if(!el)return;if(champDraft===null)champReset();
+  el.innerHTML=champDraft.length?champDraft.map((x,i)=>`<div class="champrow" data-i="${i}">
+<input data-cf="equipo" value="${esc(x.equipo)}" placeholder="Equipo campeón" maxlength="40" aria-label="Equipo campeón">
+<input data-cf="edicion" value="${esc(x.edicion)}" placeholder="Edición (ej.: 1ª edición)" maxlength="40" aria-label="Edición">
+<div class="crow"><span class="logo big" aria-hidden="true">${hasLogo(x)?`<img src="${esc(x.logo)}" alt="">`:esc(initials(x.equipo||'?'))}</span>
+<label class="upl">Subir escudo (PNG)<input type="file" accept="image/png,image/jpeg,image/webp" data-champlogo hidden></label>
+${hasLogo(x)?'<button type="button" data-champdellogo>Quitar escudo</button>':''}
+<button type="button" data-champdel>Quitar campeón</button><span class="note" data-cmsg role="status"></span></div></div>`).join(''):'<p class="note">Todavía no hay campeones cargados. Tocá "Agregar campeón".</p>';}
 
 function sideHTML(sd){return sd.team?`${logo(sd.team)}<span>${esc(sd.name)}</span>`:`<span class="ph">${esc(sd.label||'A definir')}</span>`}
 function playoffCard(m){const c=mcat(m),A=sideTeam(m.local,c),B=sideTeam(m.visitante,c),done=m.jugado,ready=A.id&&B.id;
@@ -333,6 +360,7 @@ function render(force){
 }
 function route(){
   let h=location.hash.slice(1);if(!R[h]||((h==='equipos'||h==='ajustes')&&!pin))h='tabla';view=h;
+  if(view==='ajustes')champDraft=null;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   render(true);
@@ -373,11 +401,18 @@ document.addEventListener('submit',async e=>{
     try{await send('equipo',{id:f.dataset.id,cambios:{nombre:f.elements.nombre.value,grupo:f.elements.grupo.value,categoria:f.elements.categoria.value}});msg.textContent='Guardado';render(true)}
     catch(err){msg.textContent=err.message}return}
   if(f.id==='cfgForm'){e.preventDefault();$('cfgMsg').textContent='Guardando…';
-    try{await send('config',{cambios:{titulo:$('cTitulo').value,subtitulo:$('cSub').value,dia:$('cDia').value,clasifican:$('cClas').value,campeones:$('cCamp').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.search(/\s[—–-]\s/);return i>=0?{edicion:l.slice(0,i).trim(),equipo:l.slice(i).replace(/^\s[—–-]\s/,'').trim()}:{edicion:'',equipo:l}})}});$('cfgMsg').textContent='Guardado';rHeader()}
-    catch(err){$('cfgMsg').textContent=err.message}}
+    try{await send('config',{cambios:{titulo:$('cTitulo').value,subtitulo:$('cSub').value,dia:$('cDia').value,clasifican:$('cClas').value}});$('cfgMsg').textContent='Guardado';rHeader()}
+    catch(err){$('cfgMsg').textContent=err.message}return}
+  if(f.id==='champForm'){e.preventDefault();syncChampDOM();$('champMsg').textContent='Guardando…';
+    try{await send('config',{cambios:{campeones:champDraft.filter(x=>x.equipo.trim())}});champDraft=null;$('champMsg').textContent='Campeones guardados.';render(true)}
+    catch(err){$('champMsg').textContent=err.message}return}
 });
 document.addEventListener('change',async e=>{
-  const inp=e.target;if(!inp.matches('input[data-logo]'))return;
+  const inp=e.target;
+  if(inp.matches('input[data-champlogo]')){const row=inp.closest('.champrow'),i=+row.dataset.i,msg=row.querySelector('[data-cmsg]'),file=inp.files[0];inp.value='';
+    if(!file)return;if(file.size>8000000){msg.textContent='Imagen muy grande (máx. 8 MB).';return}msg.textContent='Procesando…';
+    resizeLogo(file,url=>{if(!url){msg.textContent='No se pudo leer la imagen.';return}syncChampDOM();if(champDraft===null)champReset();champDraft[i].logo=url;renderChampEdit()});return}
+  if(!inp.matches('input[data-logo]'))return;
   const f=inp.closest('form'),msg=f.querySelector('[data-lmsg]'),file=inp.files[0];inp.value='';
   if(!file)return;if(file.size>8000000){msg.textContent='La imagen es muy grande. Usá una de hasta 8 MB.';return}
   msg.textContent='Subiendo…';
@@ -387,6 +422,10 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){cat=b.dataset.cat;render(true);return}
+  if(b.id==='addChamp'){syncChampDOM();if(champDraft===null)champReset();champDraft.push({edicion:'',equipo:'',logo:''});renderChampEdit();return}
+  if(b.dataset.champdel){syncChampDOM();champDraft.splice(+b.closest('.champrow').dataset.i,1);renderChampEdit();return}
+  if(b.dataset.champdellogo){syncChampDOM();champDraft[+b.closest('.champrow').dataset.i].logo='';renderChampEdit();return}
+  if(b.id==='btnSync'){const m=$('syncMsg');m.textContent='Actualizando…';try{await send('sincronizar',{});m.textContent='Listo: playoffs actualizados al nuevo formato. Los resultados de los grupos se mantuvieron.';render(true)}catch(err){m.textContent=err.message}return}
   if(b.dataset.dellogo){const f=b.closest('form'),msg=f.querySelector('[data-lmsg]');msg.textContent='Quitando…';
     try{await send('equipo',{id:f.dataset.id,cambios:{logo:''}});render(true)}catch(err){msg.textContent=err.message}return}
   if(b.dataset.clear){const f=b.closest('form'),msg=f.querySelector('.msg');msg.textContent='Borrando…';

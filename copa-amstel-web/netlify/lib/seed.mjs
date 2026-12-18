@@ -651,15 +651,15 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "A",
+    "grupo": "B",
     "pos": 1,
-    "label": "1º A"
+    "label": "1º B"
    },
    "visitante": {
     "from": "pos",
-    "grupo": "B",
+    "grupo": "C",
     "pos": 2,
-    "label": "2º B"
+    "label": "2º C"
    },
    "gl": null,
    "gv": null,
@@ -699,9 +699,9 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "B",
+    "grupo": "D",
     "pos": 1,
-    "label": "1º B"
+    "label": "1º D"
    },
    "visitante": {
     "from": "pos",
@@ -723,15 +723,15 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "D",
+    "grupo": "A",
     "pos": 1,
-    "label": "1º D"
+    "label": "1º A"
    },
    "visitante": {
     "from": "pos",
-    "grupo": "C",
+    "grupo": "B",
     "pos": 2,
-    "label": "2º C"
+    "label": "2º B"
    },
    "gl": null,
    "gv": null,
@@ -813,15 +813,15 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "A",
+    "grupo": "D",
     "pos": 3,
-    "label": "3º A"
+    "label": "3º D"
    },
    "visitante": {
     "from": "pos",
-    "grupo": "B",
+    "grupo": "A",
     "pos": 4,
-    "label": "4º B"
+    "label": "4º A"
    },
    "gl": null,
    "gv": null,
@@ -843,9 +843,9 @@ export default {
    },
    "visitante": {
     "from": "pos",
-    "grupo": "D",
+    "grupo": "B",
     "pos": 4,
-    "label": "4º D"
+    "label": "4º B"
    },
    "gl": null,
    "gv": null,
@@ -861,15 +861,15 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "B",
+    "grupo": "A",
     "pos": 3,
-    "label": "3º B"
+    "label": "3º A"
    },
    "visitante": {
     "from": "pos",
-    "grupo": "A",
+    "grupo": "D",
     "pos": 4,
-    "label": "4º A"
+    "label": "4º D"
    },
    "gl": null,
    "gv": null,
@@ -885,9 +885,9 @@ export default {
    "cancha": 1,
    "local": {
     "from": "pos",
-    "grupo": "D",
+    "grupo": "B",
     "pos": 3,
-    "label": "3º D"
+    "label": "3º B"
    },
    "visitante": {
     "from": "pos",
@@ -1036,6 +1036,52 @@ export default {
    "jugado": false
   },
   {
+   "id": "fp_s1",
+   "categoria": "Femenino",
+   "bracket": "plata",
+   "fase": "semi",
+   "orden": 1,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "lose",
+    "match": "fo_s1",
+    "label": "Perdedora SF1 Oro"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "B",
+    "pos": 3,
+    "label": "3º B"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
+   "id": "fp_s2",
+   "categoria": "Femenino",
+   "bracket": "plata",
+   "fase": "semi",
+   "orden": 2,
+   "hora": "",
+   "cancha": 1,
+   "local": {
+    "from": "lose",
+    "match": "fo_s2",
+    "label": "Perdedora SF2 Oro"
+   },
+   "visitante": {
+    "from": "pos",
+    "grupo": "A",
+    "pos": 3,
+    "label": "3º A"
+   },
+   "gl": null,
+   "gv": null,
+   "jugado": false
+  },
+  {
    "id": "fp_f",
    "categoria": "Femenino",
    "bracket": "plata",
@@ -1044,16 +1090,14 @@ export default {
    "hora": "",
    "cancha": 1,
    "local": {
-    "from": "pos",
-    "grupo": "A",
-    "pos": 3,
-    "label": "3º A"
+    "from": "win",
+    "match": "fp_s1",
+    "label": "Ganador SF1"
    },
    "visitante": {
-    "from": "pos",
-    "grupo": "B",
-    "pos": 3,
-    "label": "3º B"
+    "from": "win",
+    "match": "fp_s2",
+    "label": "Ganador SF2"
    },
    "gl": null,
    "gv": null,

@@ -53,7 +53,22 @@ export function apply(cur, body) {
     const c = body.cambios || {};
     for (const k of ["titulo", "subtitulo", "categoria", "dia"]) if (k in c) d.config[k] = txt(c[k]);
     if ("clasifican" in c) d.config.clasifican = Math.max(0, Math.min(4, Number(c.clasifican) || 0));
-    if (Array.isArray(c.campeones)) d.config.campeones = c.campeones.slice(0, 30).map((x) => ({ edicion: txt(x && x.edicion, 40), equipo: txt(x && x.equipo, 40) })).filter((x) => x.equipo);
+    if (Array.isArray(c.campeones)) d.config.campeones = c.campeones.slice(0, 30).map((x) => {
+      const o = { edicion: txt(x && x.edicion, 40), equipo: txt(x && x.equipo, 40) };
+      const l = String((x && x.logo) ?? "").trim();
+      if (l.startsWith("https://")) o.logo = l.slice(0, 400);
+      else if (/^data:image\/(png|jpe?g|webp);base64,/.test(l) && l.length <= 300000) o.logo = l;
+      return o;
+    }).filter((x) => x.equipo);
+  } else if (op === "sincronizar") {
+    // Aplica la estructura de playoffs del seed (cruces y femenino con descenso)
+    // sin borrar los resultados de grupos ya cargados.
+    const seed = clone(SEED);
+    const haveE = new Set(d.equipos.map((e) => e.id));
+    for (const e of seed.equipos) if (!haveE.has(e.id)) d.equipos.push(e);
+    const haveP = new Set(d.partidos.map((p) => p.id));
+    for (const m of seed.partidos) if (!m.bracket && !haveP.has(m.id)) d.partidos.push(m);
+    d.partidos = d.partidos.filter((m) => !m.bracket).concat(seed.partidos.filter((m) => m.bracket));
   } else if (op === "restaurar") {
     if (!valid(body.datos)) throw new Error("El archivo no tiene el formato de la Copa");
     return { ...clone(body.datos), updated: Date.now() };
