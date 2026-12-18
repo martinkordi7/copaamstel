@@ -250,6 +250,12 @@ export default async (req) => {
     return json({ error: "PIN incorrecto" }, 401);
   }
   if (body.op === "check") return json({ ok: true });
+  if (body.op === "prode_lista") {
+    const cur = ensureProde((await store.get(KEY, { type: "json" })) || clone(SEED));
+    const jugadores = (cur.prode.jugadores || []).map((j) => ({ id: j.id, nombre: j.nombre, codigo: j.codigo, puntos: scoreJugador(cur, j).pts }))
+      .sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre));
+    return json({ ok: true, jugadores });
+  }
   try {
     const cur = ensureProde((await store.get(KEY, { type: "json" })) || clone(SEED));
     const next = apply(cur, body);

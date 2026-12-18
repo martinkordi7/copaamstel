@@ -226,7 +226,8 @@ tr.q td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 </div>
 <div class="card"><h3>Prode</h3>
 <p class="note" id="prodeAdminInfo"></p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="btnProde"></button><span class="note" id="prodeAdminMsg" role="status"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="btnProde"></button><button type="button" id="btnProdeCodigos">Ver códigos</button><button type="button" id="btnProdeCSV">Descargar lista</button><span class="note" id="prodeAdminMsg" role="status"></span></div>
+<div id="prodeCodesBox" style="margin-top:12px"></div>
 <div id="prodeAdminList" style="margin-top:12px"></div>
 </div>
 <div class="card"><h3>Copia de seguridad</h3>
@@ -262,7 +263,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const API='/api/data';
 let D=null,pin=null,view='tabla',cat='Masculino',busy=false;
-let prodeId=null,prodeCode=null,prodeNombre=null,myProde=null,myProdeLoaded=false;
+let prodeId=null,prodeCode=null,prodeNombre=null,myProde=null,myProdeLoaded=false,prodeCodes=null;
 try{pin=sessionStorage.getItem('copaPin')}catch(e){}
 try{prodeId=localStorage.getItem('prodeId');prodeCode=localStorage.getItem('prodeCode');prodeNombre=localStorage.getItem('prodeNombre')}catch(e){}
 
@@ -401,7 +402,7 @@ function predRow(m){const c=mcat(m),isBr=!!m.bracket;
  return `<div class="prow${m.jugado?' done':''}"><span class="pteam">${esc(A.name||A.label||'A definir')}</span>${cell('gl',pg)}<span class="pdash">-</span>${cell('gv',pv)}<span class="pteam v">${esc(B.name||B.label||'A definir')}</span>${meta?`<span class="pmeta">${meta}</span>`:''}</div>`;
 }
 function champSelect(c,br){const key=c+'|'+br,locked=catGroupsComplete(c)||!D.prode.abierto,cur=myProde&&myProde.campeon?myProde.campeon[key]||'':'';
- if(locked){const t=cur?team(cur):null;return `<div class="champpick lk"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><b>${t?esc(t.nombre):'(sin pronóstico)'}</b></div>`}
+ if(locked){if(!cur)return '';return `<div class="champpick lk"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><b>${esc(team(cur).nombre)}</b></div>`}
  const ts=D.equipos.filter(t=>catOf(t)===c).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
  return `<label class="champpick"><span>Campeón ${br==='oro'?'Oro':'Plata'} · ${esc(c)}</span><select data-champ="${esc(key)}"><option value="">— Elegí —</option>${ts.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.nombre)}</option>`).join('')}</select></label>`;
 }
@@ -424,14 +425,19 @@ function rProde(){const P=D.prode||{abierto:true,jugadores:[],reglas:{}};
    if(P.abierto){
      h+=`<form id="prodeForm">`;
      const FO={cuartos:1,semi:2,final:3},BO={oro:0,plata:1};
+     const showable=m=>!(m.jugado&&!(myProde&&myProde.preds&&myProde.preds[m.id]));
+     let algo=false;
      for(const c of cats()){
-       const gm=D.partidos.filter(m=>mcat(m)===c&&!m.bracket).slice().sort((a,b)=>(a.fecha-b.fecha)||(a.cancha-b.cancha));
-       const bm=D.partidos.filter(m=>mcat(m)===c&&m.bracket).slice().sort((a,b)=>(BO[a.bracket]-BO[b.bracket])||(FO[a.fase]-FO[b.fase])||(a.orden||0)-(b.orden||0));
-       if(gm.length)h+=`<div class="pgroup"><h4>${esc(c)} · Fase de grupos</h4>${gm.map(predRow).join('')}</div>`;
-       if(bm.length)h+=`<div class="pgroup"><h4>${esc(c)} · Playoffs</h4>${bm.map(predRow).join('')}</div>`;
-       const brs=[...new Set(bm.map(m=>m.bracket))];
-       if(brs.length)h+=`<div class="pgroup"><h4>${esc(c)} · Campeones (bonus)</h4><div class="champbox">${['oro','plata'].filter(b=>brs.includes(b)).map(b=>champSelect(c,b)).join('')}</div></div>`;
+       const gm=D.partidos.filter(m=>mcat(m)===c&&!m.bracket&&showable(m)).sort((a,b)=>(a.fecha-b.fecha)||(a.cancha-b.cancha));
+       const allBm=D.partidos.filter(m=>mcat(m)===c&&m.bracket);
+       const bm=allBm.filter(showable).sort((a,b)=>(BO[a.bracket]-BO[b.bracket])||(FO[a.fase]-FO[b.fase])||(a.orden||0)-(b.orden||0));
+       if(gm.length){algo=true;h+=`<div class="pgroup"><h4>${esc(c)} · Fase de grupos</h4>${gm.map(predRow).join('')}</div>`}
+       if(bm.length){algo=true;h+=`<div class="pgroup"><h4>${esc(c)} · Playoffs</h4>${bm.map(predRow).join('')}</div>`}
+       const brs=[...new Set(allBm.map(m=>m.bracket))];
+       const champHTML=['oro','plata'].filter(b=>brs.includes(b)).map(b=>champSelect(c,b)).filter(Boolean).join('');
+       if(champHTML){algo=true;h+=`<div class="pgroup"><h4>${esc(c)} · Campeones (bonus)</h4><div class="champbox">${champHTML}</div></div>`}
      }
+     if(!algo)h+='<p class="note">Por ahora no hay partidos para pronosticar (ya se jugaron o todavía no están definidos los cruces). Volvé cuando se habiliten los próximos.</p>';
      h+=`<div class="psave"><button type="submit" class="prim">Guardar mis pronósticos</button><span class="note" id="prodeFormMsg" role="status"></span></div></form>`;
    }else h+='<p class="note">Los pronósticos están cerrados. Mirá cómo quedó la tabla 👇</p>';
  }
@@ -442,6 +448,12 @@ function renderProdeAdmin(){const P=D.prode||{jugadores:[],abierto:true};const i
  info.textContent=`${P.jugadores.length} jugador(es) anotado(s). Estado: ${P.abierto?'ABIERTOS':'CERRADOS'}.`;
  $('btnProde').textContent=P.abierto?'Cerrar pronósticos':'Abrir pronósticos';
  $('prodeAdminList').innerHTML=P.jugadores.length?('<div class="list">'+P.jugadores.slice().sort((a,b)=>(b.puntos||0)-(a.puntos||0)).map(j=>`<div class="trow"><span>${esc(j.nombre)} — ${j.puntos||0} pts</span><button type="button" data-prodedel="${esc(j.id)}">Quitar</button></div>`).join('')+'</div>'):'<p class="note">Nadie anotado todavía.</p>';
+ renderProdeCodes();
+}
+function renderProdeCodes(){const box=$('prodeCodesBox');if(!box)return;
+ if(!prodeCodes){box.innerHTML='';return}
+ if(!prodeCodes.length){box.innerHTML='<p class="note">Nadie anotado todavía.</p>';return}
+ box.innerHTML=`<div class="gcard"><table><thead><tr><th class="tm">Jugador</th><th>Código</th><th>Pts</th></tr></thead><tbody>${prodeCodes.map(j=>`<tr><td class="tm">${esc(j.nombre)}</td><td><b>${esc(j.codigo)}</b></td><td>${j.puntos||0}</td></tr>`).join('')}</tbody></table></div><p class="note">Estos códigos solo los ves vos con el PIN. Sirven para que recuperes el de alguien que lo olvidó.</p>`;
 }
 const R={tabla:rTabla,fixture:rFixture,playoffs:rPlayoffs,prode:rProde,equipos:rEquipos,ajustes:rAjustes};
 function render(force){
@@ -523,8 +535,10 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){cat=b.dataset.cat;render(true);return}
   if(b.id==='prodeSalir'){clearProde();render(true);return}
-  if(b.id==='btnProde'){const m=$('prodeAdminMsg');m.textContent='Guardando…';try{await send('prode_config',{cambios:{abierto:!(D.prode&&D.prode.abierto)}});m.textContent='Listo.';render(true)}catch(err){m.textContent=err.message}return}
-  if(b.dataset.prodedel){if(!confirm('¿Quitar a este jugador del prode? Se pierden sus pronósticos.'))return;try{await send('prode_config',{cambios:{borrar:b.dataset.prodedel}});render(true)}catch(err){}return}
+  if(b.id==='btnProde'){const m=$('prodeAdminMsg');m.textContent='Guardando…';prodeCodes=null;try{await send('prode_config',{cambios:{abierto:!(D.prode&&D.prode.abierto)}});m.textContent='Listo.';render(true)}catch(err){m.textContent=err.message}return}
+  if(b.dataset.prodedel){if(!confirm('¿Quitar a este jugador del prode? Se pierden sus pronósticos.'))return;prodeCodes=null;try{await send('prode_config',{cambios:{borrar:b.dataset.prodedel}});render(true)}catch(err){}return}
+  if(b.id==='btnProdeCodigos'){const m=$('prodeAdminMsg');m.textContent='Cargando…';try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin,op:'prode_lista'})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'No se pudo');prodeCodes=d.jugadores;m.textContent='';renderProdeCodes()}catch(err){m.textContent=err.message}return}
+  if(b.id==='btnProdeCSV'){const m=$('prodeAdminMsg');try{if(!prodeCodes){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin,op:'prode_lista'})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'No se pudo');prodeCodes=d.jugadores;renderProdeCodes()}const rows=[['Jugador','Codigo','Puntos']].concat(prodeCodes.map(j=>[j.nombre,j.codigo,String(j.puntos||0)]));const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prode-jugadores.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);m.textContent='Lista descargada.'}catch(err){m.textContent=err.message}return}
   if(b.id==='addChamp'){syncChampDOM();if(champDraft===null)champReset();champDraft.push({edicion:'',equipo:'',logo:''});renderChampEdit();return}
   if(b.dataset.champdel){syncChampDOM();champDraft.splice(+b.closest('.champrow').dataset.i,1);renderChampEdit();return}
   if(b.dataset.champdellogo){syncChampDOM();champDraft[+b.closest('.champrow').dataset.i].logo='';renderChampEdit();return}
